@@ -1,0 +1,160 @@
+import { ObjectId } from "mongodb"
+
+// User Schema
+export interface User {
+  _id: ObjectId
+  name: string
+  email: string
+  password: string
+  role: "admin" | "user" | "viewer"
+  image?: string
+  createdAt: Date
+  updatedAt: Date
+}
+
+// Contract Schema
+export interface Contract {
+  _id: ObjectId
+  userId: ObjectId
+  name: string
+  client: string
+  type: "services" | "nda" | "lease" | "purchase" | "partnership"
+  description: string
+  amount: number
+  currency: "USD" | "EUR" | "MXN"
+  startDate: Date
+  endDate: Date
+  status: "draft" | "active" | "expired" | "terminated"
+  riskLevel: "low" | "medium" | "high"
+  riskNotes?: string
+  fileUrl?: string
+  createdAt: Date
+  updatedAt: Date
+}
+
+// Tender Schema
+export interface Tender {
+  _id: ObjectId
+  userId: ObjectId
+  title: string
+  entity: string
+  reference: string
+  description: string
+  amount: number
+  currency: "USD" | "EUR" | "MXN"
+  deadline: Date
+  status: "open" | "in-progress" | "submitted" | "awarded" | "rejected"
+  requirements?: string[]
+  documents?: string[]
+  createdAt: Date
+  updatedAt: Date
+}
+
+// KYC Schema
+export interface KYC {
+  _id: ObjectId
+  userId: ObjectId
+  clientName: string
+  clientType: "individual" | "company"
+  rfc?: string
+  address?: string
+  phone?: string
+  email?: string
+  status: "pending" | "in-review" | "approved" | "rejected"
+  riskLevel: "low" | "medium" | "high"
+  documents?: string[]
+  notes?: string
+  reviewedBy?: ObjectId
+  reviewedAt?: Date
+  createdAt: Date
+  updatedAt: Date
+}
+
+// Signature Schema
+export interface Signature {
+  _id: ObjectId
+  userId: ObjectId
+  documentName: string
+  documentUrl: string
+  provider: "docusign" | "adobesign" | "hellosign"
+  status: "draft" | "sent" | "signed" | "declined" | "expired"
+  signers: {
+    name: string
+    email: string
+    status: "pending" | "signed" | "declined"
+    signedAt?: Date
+  }[]
+  expiresAt?: Date
+  createdAt: Date
+  updatedAt: Date
+}
+
+// Data Room Schema
+export interface DataRoom {
+  _id: ObjectId
+  userId: ObjectId
+  name: string
+  description?: string
+  status: "active" | "archived"
+  files: {
+    name: string
+    url: string
+    size: number
+    type: string
+    uploadedAt: Date
+  }[]
+  sharedWith: {
+    email: string
+    permissions: "view" | "download" | "edit"
+    sharedAt: Date
+  }[]
+  createdAt: Date
+  updatedAt: Date
+}
+
+// Knowledge Base Schema
+export interface Knowledge {
+  _id: ObjectId
+  userId: ObjectId
+  title: string
+  content: string
+  category: "Contratos" | "Licitaciones" | "Cumplimiento" | "General"
+  source: "contract" | "article" | "kyc" | "manual"
+  tags?: string[]
+  embedding?: number[]
+  metadata?: Record<string, any>
+  createdAt: Date
+  updatedAt: Date
+}
+
+// Session Schema (for NextAuth)
+export interface Session {
+  _id: ObjectId
+  sessionToken: string
+  userId: ObjectId
+  expires: Date
+}
+
+// Account Schema (for NextAuth OAuth)
+export interface Account {
+  _id: ObjectId
+  userId: ObjectId
+  type: string
+  provider: string
+  providerAccountId: string
+  refresh_token?: string
+  access_token?: string
+  expires_at?: number
+  token_type?: string
+  scope?: string
+  id_token?: string
+  session_state?: string
+}
+
+// Verification Token Schema (for NextAuth)
+export interface VerificationToken {
+  _id: ObjectId
+  identifier: string
+  token: string
+  expires: Date
+}
