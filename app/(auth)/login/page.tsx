@@ -3,10 +3,13 @@
 import { useState } from "react"
 import { signIn } from "next-auth/react"
 import { useRouter } from "next/navigation"
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { AlertCircle, LogIn } from "lucide-react"
 
 export default function LoginPage() {
   const router = useRouter()
@@ -28,24 +31,31 @@ export default function LoginPage() {
       })
 
       if (result?.error) {
-        setError("Credenciales inválidas")
+        setError("Credenciales inválidas. Verifica tu email y contraseña.")
       } else {
         router.push("/")
         router.refresh()
       }
     } catch (error) {
-      setError("Error al iniciar sesión")
+      setError("Error al iniciar sesión. Intenta nuevamente.")
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center">
+    <div className="flex min-h-screen items-center justify-center p-4 bg-gradient-to-br from-background to-muted">
       <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Iniciar Sesión</CardTitle>
-          <CardDescription>Ingresa tus credenciales para acceder</CardDescription>
+        <CardHeader className="space-y-1">
+          <div className="flex items-center justify-center mb-4">
+            <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
+              <LogIn className="h-6 w-6 text-primary" />
+            </div>
+          </div>
+          <CardTitle className="text-2xl text-center">Bienvenido a LegalReno</CardTitle>
+          <CardDescription className="text-center">
+            Ingresa tus credenciales para acceder al sistema
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -54,9 +64,11 @@ export default function LoginPage() {
               <Input
                 id="email"
                 type="email"
+                placeholder="tu@email.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
+                disabled={loading}
               />
             </div>
             <div className="space-y-2">
@@ -64,17 +76,39 @@ export default function LoginPage() {
               <Input
                 id="password"
                 type="password"
+                placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                disabled={loading}
               />
             </div>
-            {error && <p className="text-sm text-red-500">{error}</p>}
+
+            {error && (
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Iniciando..." : "Iniciar Sesión"}
+              {loading ? "Iniciando sesión..." : "Iniciar Sesión"}
             </Button>
           </form>
+
+          <div className="mt-4 text-center text-sm text-muted-foreground">
+            <p>Credenciales de prueba:</p>
+            <p className="font-mono text-xs mt-1">admin@legalreno.com / password123</p>
+          </div>
         </CardContent>
+        <CardFooter className="flex flex-col space-y-2">
+          <div className="text-sm text-muted-foreground text-center">
+            ¿No tienes cuenta?{" "}
+            <Link href="/register" className="text-primary hover:underline font-medium">
+              Regístrate aquí
+            </Link>
+          </div>
+        </CardFooter>
       </Card>
     </div>
   )

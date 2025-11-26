@@ -1,10 +1,11 @@
 "use client"
 
-import { Bell, Globe, User, Menu } from "lucide-react"
+import { Bell, Globe, Menu } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { useLanguage, type Language } from "@/lib/i18n/language-context"
 import { useSidebar } from "@/lib/sidebar-context"
+import { UserMenu } from "./user-menu"
 
 const languages = [
   { code: "es" as Language, name: "Español", flag: "🇪🇸" },
@@ -15,9 +16,8 @@ const languages = [
 ]
 
 export function Topbar() {
-  const { language, setLanguage, t } = useLanguage()
-  const { isCollapsed, toggleSidebar } = useSidebar()
-  const currentLang = languages.find((l) => l.code === language)
+  const { language, setLanguage } = useLanguage()
+  const { toggleSidebar } = useSidebar()
 
   return (
     <header className="h-16 bg-card border-b border-border">
@@ -62,18 +62,7 @@ export function Topbar() {
             <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-destructive" />
           </Button>
 
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon">
-                <User className="h-5 w-5" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <div className="px-2 py-1.5 text-sm font-semibold">RENO FMS</div>
-              <div className="px-2 py-1.5 text-xs text-muted-foreground">Administrador de la organización</div>
-              <DropdownMenuItem>{t("settings")}</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <UserMenu />
         </div>
       </div>
     </header>
