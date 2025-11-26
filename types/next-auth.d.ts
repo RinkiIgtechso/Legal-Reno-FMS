@@ -15,7 +15,6 @@ declare module "next-auth" {
 
 declare module "next-auth/jwt" {
   interface JWT {
-    id: string
-    role: "admin" | "user" | "viewer"
+    role?: "admin" | "user" | "viewer"
   }
 }

@@ -5,20 +5,118 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Plus, Search, Eye, Edit, FileText } from "lucide-react"
-import { mockContracts } from "@/lib/mock-data"
+import { Plus, Search, Eye, Edit, FileText, Loader2, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { useToast } from "@/hooks/use-toast"
+import { useEffect, useState } from "react"
+import { useAuth } from "@/hooks/use-auth"
+
+interface Contract {
+  _id: string
+  name: string
+  client: string
+  type: string
+  amount: number
+  currency: string
+  startDate: string
+  endDate: string
+  status: string
+  riskLevel: string
+  description?: string
+}
 
 export default function ContractsPage() {
   const { t } = useLanguage()
   const { toast } = useToast()
+  const { isAuthenticated, isLoading: authLoading } = useAuth()
+  
+  const [contracts, setContracts] = useState<Contract[]>([])
+  const [loading, setLoading] = useState(true)
+  const [filters, setFilters] = useState({
+    search: "",
+    status: "all",
+    type: "all",
+    riskLevel: "all",
+  })
 
-  const handleNewContract = () => {
-    toast({
-      title: "Nuevo Contrato",
-      description: "Funcionalidad en desarrollo - próximamente podrás crear nuevos contratos",
-    })
+  // Cargar contratos
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) {
+      fetchContracts()
+    }
+  }, [authLoading, isAuthenticated, filters])
+
+  const fetchContracts = async () => {
+    try {
+      setLoading(true)
+      const params = new URLSearchParams()
+      
+      if (filters.status !== "all") params.append("status", filters.status)
+      if (filters.type !== "all") params.append("type", filters.type)
+      if (filters.riskLevel !== "all") params.append("riskLevel", filters.riskLevel)
+      if (filters.search) params.append("search", filters.search)
+
+      const response = await fetch(`/api/contracts?${params.toString()}`)
+      const data = await response.json()
+
+      if (data.success) {
+        setContracts(data.contracts)
+      } else {
+        toast({
+          title: "Error",
+          description: data.error || "Error al cargar contratos",
+          variant: "destructive",
+        })
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Error al conectar con el servidor",
+        variant: "destructive",
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("¿Estás seguro de eliminar este contrato?")) return
+
+    try {
+      const response = await fetch(`/api/contracts/${id}`, {
+        method: "DELETE",
+      })
+
+      const data = await response.json()
+
+      if (data.success) {
+        toast({
+          title: "Éxito",
+          description: "Contrato eliminado correctamente",
+        })
+        fetchContracts()
+      } else {
+        toast({
+          title: "Error",
+          description: data.error || "Error al eliminar contrato",
+          variant: "destructive",
+        })
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Error al conectar con el servidor",
+        variant: "destructive",
+      })
+    }
+  }
+
+  if (authLoading || loading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    )
   }
 
   return (
@@ -42,9 +140,14 @@ export default function ContractsPage() {
           <div className="grid gap-4 md:grid-cols-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder={t("search")} className="pl-9" />
+              <Input 
+                placeholder={t("search")} 
+                className="pl-9"
+                value={filters.search}
+                onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+              />
             </div>
-            <Select>
+            <Select value={filters.status} onValueChange={(value) => setFilters({ ...filters, status: value })}>
               <SelectTrigger>
                 <SelectValue placeholder={t("status")} />
               </SelectTrigger>
@@ -53,9 +156,10 @@ export default function ContractsPage() {
                 <SelectItem value="active">{t("active")}</SelectItem>
                 <SelectItem value="draft">{t("draft")}</SelectItem>
                 <SelectItem value="expired">{t("expired")}</SelectItem>
+                <SelectItem value="terminated">Terminado</SelectItem>
               </SelectContent>
             </Select>
-            <Select>
+            <Select value={filters.riskLevel} onValueChange={(value) => setFilters({ ...filters, riskLevel: value })}>
               <SelectTrigger>
                 <SelectValue placeholder="Nivel de Riesgo" />
               </SelectTrigger>
@@ -66,7 +170,7 @@ export default function ContractsPage() {
                 <SelectItem value="high">{t("high")}</SelectItem>
               </SelectContent>
             </Select>
-            <Select>
+            <Select value={filters.type} onValueChange={(value) => setFilters({ ...filters, type: value })}>
               <SelectTrigger>
                 <SelectValue placeholder={t("type")} />
               </SelectTrigger>
@@ -75,6 +179,8 @@ export default function ContractsPage() {
                 <SelectItem value="services">Servicios</SelectItem>
                 <SelectItem value="nda">NDA</SelectItem>
                 <SelectItem value="lease">Arrendamiento</SelectItem>
+                <SelectItem value="purchase">Compra</SelectItem>
+                <SelectItem value="partnership">Asociación</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -102,60 +208,80 @@ export default function ContractsPage() {
                 </tr>
               </thead>
               <tbody>
-                {mockContracts.map((contract) => (
-                  <tr key={contract.id} className="border-b border-border hover:bg-accent/50 transition-colors">
-                    <td className="p-3">
-                      <div className="flex items-center gap-2">
-                        <FileText className="h-4 w-4 text-primary" />
-                        <span className="font-medium">{contract.name}</span>
-                      </div>
-                    </td>
-                    <td className="p-3 text-sm">{contract.client}</td>
-                    <td className="p-3 text-sm">{contract.type}</td>
-                    <td className="p-3 text-sm">
-                      {contract.currency} {contract.amount.toLocaleString()}
-                    </td>
-                    <td className="p-3 text-sm">{contract.endDate}</td>
-                    <td className="p-3">
-                      <span
-                        className={`px-2 py-1 rounded text-xs font-medium ${
-                          contract.status === "active"
-                            ? "bg-success/10 text-success"
-                            : contract.status === "renewalDue"
-                              ? "bg-warning/10 text-warning"
-                              : "bg-muted text-muted-foreground"
-                        }`}
-                      >
-                        {t(contract.status)}
-                      </span>
-                    </td>
-                    <td className="p-3">
-                      <span
-                        className={`px-2 py-1 rounded text-xs font-medium ${
-                          contract.riskLevel === "low"
-                            ? "bg-success/10 text-success"
-                            : contract.riskLevel === "medium"
-                              ? "bg-warning/10 text-warning"
-                              : "bg-destructive/10 text-destructive"
-                        }`}
-                      >
-                        {t(contract.riskLevel)}
-                      </span>
-                    </td>
-                    <td className="p-3">
-                      <div className="flex items-center gap-2">
-                        <Link href={`/contracts/${contract.id}`}>
-                          <Button size="sm" variant="ghost">
-                            <Eye className="h-4 w-4" />
-                          </Button>
-                        </Link>
-                        <Button size="sm" variant="ghost">
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                      </div>
+                {contracts.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="p-8 text-center text-muted-foreground">
+                      No se encontraron contratos. Crea tu primer contrato.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  contracts.map((contract) => (
+                    <tr key={contract._id} className="border-b border-border hover:bg-accent/50 transition-colors">
+                      <td className="p-3">
+                        <div className="flex items-center gap-2">
+                          <FileText className="h-4 w-4 text-primary" />
+                          <span className="font-medium">{contract.name}</span>
+                        </div>
+                      </td>
+                      <td className="p-3 text-sm">{contract.client}</td>
+                      <td className="p-3 text-sm capitalize">{contract.type}</td>
+                      <td className="p-3 text-sm">
+                        {contract.currency} {contract.amount.toLocaleString()}
+                      </td>
+                      <td className="p-3 text-sm">
+                        {new Date(contract.endDate).toLocaleDateString("es-MX")}
+                      </td>
+                      <td className="p-3">
+                        <span
+                          className={`px-2 py-1 rounded text-xs font-medium ${
+                            contract.status === "active"
+                              ? "bg-success/10 text-success"
+                              : contract.status === "draft"
+                                ? "bg-warning/10 text-warning"
+                                : "bg-muted text-muted-foreground"
+                          }`}
+                        >
+                          {t(contract.status)}
+                        </span>
+                      </td>
+                      <td className="p-3">
+                        <span
+                          className={`px-2 py-1 rounded text-xs font-medium ${
+                            contract.riskLevel === "low"
+                              ? "bg-success/10 text-success"
+                              : contract.riskLevel === "medium"
+                                ? "bg-warning/10 text-warning"
+                                : "bg-destructive/10 text-destructive"
+                          }`}
+                        >
+                          {t(contract.riskLevel)}
+                        </span>
+                      </td>
+                      <td className="p-3">
+                        <div className="flex items-center gap-2">
+                          <Link href={`/contracts/${contract._id}`}>
+                            <Button size="sm" variant="ghost" title="Ver">
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                          </Link>
+                          <Link href={`/contracts/${contract._id}/edit`}>
+                            <Button size="sm" variant="ghost" title="Editar">
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                          </Link>
+                          <Button 
+                            size="sm" 
+                            variant="ghost" 
+                            title="Eliminar"
+                            onClick={() => handleDelete(contract._id)}
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>

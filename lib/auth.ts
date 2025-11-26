@@ -1,14 +1,10 @@
 import NextAuth, { NextAuthConfig } from "next-auth"
 import Credentials from "next-auth/providers/credentials"
-import { MongoDBAdapter } from "@auth/mongodb-adapter"
 import bcrypt from "bcryptjs"
-import clientPromise from "./db"
 import { getCollection } from "./db"
 import { User } from "./db/schema"
-import { ObjectId } from "mongodb"
 
 export const authConfig: NextAuthConfig = {
-  adapter: MongoDBAdapter(clientPromise),
   providers: [
     Credentials({
       name: "credentials",
@@ -42,7 +38,7 @@ export const authConfig: NextAuthConfig = {
           email: user.email,
           name: user.name,
           role: user.role,
-          image: user.image,
+          image: user.image || undefined,
         }
       },
     }),
@@ -54,19 +50,27 @@ export const authConfig: NextAuthConfig = {
     signIn: "/login",
   },
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger }) {
       if (user) {
-        token.id = user.id
-        token.role = (user as any).role
+        return {
+          ...token,
+          sub: user.id,
+          role: (user as any).role,
+          email: user.email,
+          name: user.name,
+        }
       }
       return token
     },
     async session({ session, token }) {
-      if (session.user) {
-        (session.user as any).id = token.id
-        (session.user as any).role = token.role
+      return {
+        ...session,
+        user: {
+          ...session.user,
+          id: token.sub as string,
+          role: token.role as any,
+        },
       }
-      return session
     },
   },
 }

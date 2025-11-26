@@ -28,6 +28,26 @@ export interface Contract {
   riskLevel: "low" | "medium" | "high"
   riskNotes?: string
   fileUrl?: string
+  clauses?: {
+    name: string
+    description: string
+    riskLevel: "low" | "medium" | "high"
+    order: number
+  }[]
+  documents?: {
+    name: string
+    type: string
+    url: string
+    uploadedAt: Date
+    uploadedBy: string
+    status: "pending" | "approved" | "rejected"
+  }[]
+  history?: {
+    event: string
+    description?: string
+    user: string
+    timestamp: Date
+  }[]
   createdAt: Date
   updatedAt: Date
 }

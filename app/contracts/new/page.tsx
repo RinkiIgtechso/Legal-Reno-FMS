@@ -36,6 +36,9 @@ export default function NewContractPage() {
   const [loading, setLoading] = useState(false)
   const [extracting, setExtracting] = useState(false)
   const [uploadedFile, setUploadedFile] = useState<File | null>(null)
+  const [uploadedFileUrl, setUploadedFileUrl] = useState<string | null>(null)
+  const [uploadedFileName, setUploadedFileName] = useState<string | null>(null)
+  const [extractedClauses, setExtractedClauses] = useState<any[]>([])
   const [formData, setFormData] = useState<ContractFormData>({
     name: "",
     client: "",
@@ -94,9 +97,21 @@ export default function NewContractPage() {
           riskNotes: result.data.riskNotes || prev.riskNotes,
         }))
 
+        // Guardar cláusulas extraídas
+        if (result.data.clauses && result.data.clauses.length > 0) {
+          setExtractedClauses(result.data.clauses)
+        }
+
+        // Guardar información del archivo
+        if (result.fileUrl) {
+          setUploadedFileUrl(result.fileUrl)
+          setUploadedFileName(result.fileName || file.name)
+        }
+
+        const clausesCount = result.data.clauses?.length || 0
         toast({
           title: "Información extraída",
-          description: "Los datos del contrato han sido extraídos automáticamente",
+          description: `Datos del contrato extraídos${clausesCount > 0 ? ` incluyendo ${clausesCount} cláusula(s)` : ""}. Documento guardado.`,
         })
       } else {
         throw new Error(result.error || "Error al extraer información")
@@ -121,15 +136,71 @@ export default function NewContractPage() {
     e.preventDefault()
     setLoading(true)
 
-    // Simulate API call
-    setTimeout(() => {
-      toast({
-        title: "Contrato creado",
-        description: "El contrato ha sido creado exitosamente",
+    try {
+      // Preparar documentos si hay archivo cargado
+      const documents = uploadedFileUrl && uploadedFileName
+        ? [
+            {
+              name: uploadedFileName,
+              type: "Contract",
+              url: uploadedFileUrl,
+              uploadedAt: new Date().toISOString(),
+              uploadedBy: "Current User",
+              status: "approved",
+            },
+          ]
+        : []
+
+      // Preparar historial inicial
+      const history = [
+        {
+          event: "Contrato creado",
+          description: uploadedFileName
+            ? `Contrato creado desde documento: ${uploadedFileName}`
+            : "Contrato creado manualmente",
+          user: "Current User",
+          timestamp: new Date().toISOString(),
+        },
+      ]
+
+      const response = await fetch("/api/contracts", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ...formData,
+          amount: parseFloat(formData.amount) || 0,
+          clauses: extractedClauses.length > 0 ? extractedClauses : undefined,
+          documents: documents.length > 0 ? documents : undefined,
+          history,
+        }),
       })
+
+      const data = await response.json()
+
+      if (data.success) {
+        toast({
+          title: "Contrato creado",
+          description: "El contrato ha sido creado exitosamente",
+        })
+        router.push("/contracts")
+      } else {
+        toast({
+          title: "Error",
+          description: data.error || "Error al crear contrato",
+          variant: "destructive",
+        })
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Error al conectar con el servidor",
+        variant: "destructive",
+      })
+    } finally {
       setLoading(false)
-      router.push("/contracts")
-    }, 1500)
+    }
   }
 
   return (

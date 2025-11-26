@@ -1,94 +1,296 @@
 "use client"
 
-import { Sidebar } from "@/components/layout/sidebar"
-import { Topbar } from "@/components/layout/topbar"
 import { useLanguage } from "@/lib/i18n/language-context"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
-import { ArrowLeft, FileText, AlertCircle, Clock, Shield, Plus, Download } from "lucide-react"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { ArrowLeft, FileText, AlertCircle, Clock, Shield, Loader2, Edit, Plus, Download, Info } from "lucide-react"
 import Link from "next/link"
+import { useEffect, useState } from "react"
+import { useParams, useRouter } from "next/navigation"
+import { useToast } from "@/hooks/use-toast"
+
+interface Contract {
+  _id: string
+  name: string
+  client: string
+  type: string
+  description: string
+  amount: number
+  currency: string
+  startDate: string
+  endDate: string
+  status: string
+  riskLevel: string
+  riskNotes?: string
+  clauses?: {
+    name: string
+    description: string
+    riskLevel: string
+    order: number
+  }[]
+  documents?: {
+    name: string
+    type: string
+    url: string
+    uploadedAt: string
+    uploadedBy: string
+    status: string
+  }[]
+  history?: {
+    event: string
+    description?: string
+    user: string
+    timestamp: string
+  }[]
+  createdAt: string
+  updatedAt: string
+}
 
 export default function ContractDetailPage() {
   const { t } = useLanguage()
+  const params = useParams()
+  const router = useRouter()
+  const { toast } = useToast()
+  const [contract, setContract] = useState<Contract | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [selectedClause, setSelectedClause] = useState<any>(null)
+  const [isClauseModalOpen, setIsClauseModalOpen] = useState(false)
+
+  useEffect(() => {
+    if (params.id) {
+      fetchContract()
+    }
+  }, [params.id])
+
+  const handleDownloadDocument = (doc: any) => {
+    if (doc.url) {
+      // Extraer el nombre del archivo de la URL
+      const filename = doc.url.split("/").pop()
+      // Usar el endpoint API para servir el documento
+      const downloadUrl = `/api/documents/${filename}`
+      
+      // Crear un enlace temporal para forzar la descarga
+      const link = document.createElement("a")
+      link.href = downloadUrl
+      link.download = doc.name
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      
+      toast({
+        title: "Descargando documento",
+        description: `"${doc.name}" se está descargando...`,
+      })
+    } else {
+      toast({
+        title: "Error",
+        description: "El documento no tiene una URL válida",
+        variant: "destructive",
+      })
+    }
+  }
+
+  const handlePreviewDocument = (doc: any) => {
+    if (doc.url) {
+      // Extraer el nombre del archivo de la URL
+      const filename = doc.url.split("/").pop()
+      // Usar el endpoint API para servir el documento
+      const previewUrl = `/api/documents/${filename}`
+      
+      // Abrir en nueva pestaña
+      window.open(previewUrl, "_blank")
+      
+      toast({
+        title: "Abriendo documento",
+        description: `"${doc.name}" se abrirá en una nueva pestaña`,
+      })
+    } else {
+      toast({
+        title: "Error",
+        description: "El documento no tiene una URL válida",
+        variant: "destructive",
+      })
+    }
+  }
+
+  const fetchContract = async () => {
+    try {
+      setLoading(true)
+      console.log("Fetching contract with ID:", params.id)
+      
+      const response = await fetch(`/api/contracts/${params.id}`)
+      console.log("Response status:", response.status)
+      
+      const data = await response.json()
+      console.log("Response data:", data)
+
+      if (data.success) {
+        setContract(data.contract)
+      } else {
+        console.error("Error from API:", data.error)
+        toast({
+          title: "Error",
+          description: data.error || "Error al cargar contrato",
+          variant: "destructive",
+        })
+        router.push("/contracts")
+      }
+    } catch (error) {
+      console.error("Fetch error:", error)
+      toast({
+        title: "Error",
+        description: "Error al conectar con el servidor",
+        variant: "destructive",
+      })
+      router.push("/contracts")
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    )
+  }
+
+  if (!contract) {
+    return null
+  }
+
+  const startDate = new Date(contract.startDate)
+  const endDate = new Date(contract.endDate)
+  const daysUntilExpiry = Math.ceil((endDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))
+  const hasAlert = daysUntilExpiry < 90 && daysUntilExpiry > 0
 
   return (
-    <div className="min-h-screen bg-background">
-      <Sidebar />
-      <Topbar />
-      <main className="ml-64 mt-16 p-6">
+    <div className="p-6">
+      <div className="flex items-center justify-between mb-6">
         <Link href="/contracts">
-          <Button variant="ghost" className="mb-4 gap-2">
+          <Button variant="ghost" className="gap-2">
             <ArrowLeft className="h-4 w-4" />
             Volver a Contratos
           </Button>
         </Link>
+        <Link href={`/contracts/${contract._id}/edit`}>
+          <Button className="gap-2">
+            <Edit className="h-4 w-4" />
+            Editar Contrato
+          </Button>
+        </Link>
+      </div>
 
-        {/* Header */}
-        <div className="mb-6">
-          <div className="flex items-start justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-foreground">Contrato de Servicios TI</h1>
-              <p className="text-muted-foreground mt-1">TechCorp SA</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge className="bg-success text-success-foreground">{t("active")}</Badge>
-              <Badge className="bg-warning text-warning-foreground">{t("medium")}</Badge>
-            </div>
+      {/* Header */}
+      <div className="mb-6">
+        <div className="flex items-start justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-foreground">{contract.name}</h1>
+            <p className="text-muted-foreground mt-1">{contract.client}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Badge
+              className={
+                contract.status === "active"
+                  ? "bg-success text-success-foreground"
+                  : contract.status === "draft"
+                    ? "bg-warning text-warning-foreground"
+                    : "bg-muted text-muted-foreground"
+              }
+            >
+              {t(contract.status)}
+            </Badge>
+            <Badge
+              className={
+                contract.riskLevel === "low"
+                  ? "bg-success/10 text-success"
+                  : contract.riskLevel === "medium"
+                    ? "bg-warning/10 text-warning"
+                    : "bg-destructive/10 text-destructive"
+              }
+            >
+              {t(contract.riskLevel)}
+            </Badge>
           </div>
         </div>
+      </div>
 
-        {/* Summary Cards */}
-        <div className="grid gap-6 md:grid-cols-4 mb-6">
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center gap-3">
-                <FileText className="h-8 w-8 text-primary" />
-                <div>
-                  <p className="text-xs text-muted-foreground">Monto</p>
-                  <p className="text-lg font-bold">USD 150,000</p>
-                </div>
+      {/* Summary Cards */}
+      <div className="grid gap-6 md:grid-cols-4 mb-6">
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <FileText className="h-8 w-8 text-primary" />
+              <div>
+                <p className="text-xs text-muted-foreground">Monto</p>
+                <p className="text-lg font-bold">
+                  {contract.currency} {contract.amount.toLocaleString()}
+                </p>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </CardContent>
+        </Card>
 
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center gap-3">
-                <Clock className="h-8 w-8 text-info" />
-                <div>
-                  <p className="text-xs text-muted-foreground">Vigencia</p>
-                  <p className="text-lg font-bold">2024-2025</p>
-                </div>
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <Clock className="h-8 w-8 text-info" />
+              <div>
+                <p className="text-xs text-muted-foreground">Vigencia</p>
+                <p className="text-lg font-bold">
+                  {startDate.getFullYear()} - {endDate.getFullYear()}
+                </p>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </CardContent>
+        </Card>
 
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center gap-3">
-                <Shield className="h-8 w-8 text-warning" />
-                <div>
-                  <p className="text-xs text-muted-foreground">Riesgo</p>
-                  <p className="text-lg font-bold">{t("medium")}</p>
-                </div>
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <Shield
+                className={`h-8 w-8 ${
+                  contract.riskLevel === "low"
+                    ? "text-success"
+                    : contract.riskLevel === "medium"
+                      ? "text-warning"
+                      : "text-destructive"
+                }`}
+              />
+              <div>
+                <p className="text-xs text-muted-foreground">Riesgo</p>
+                <p className="text-lg font-bold capitalize">{t(contract.riskLevel)}</p>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </CardContent>
+        </Card>
 
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center gap-3">
-                <AlertCircle className="h-8 w-8 text-destructive" />
-                <div>
-                  <p className="text-xs text-muted-foreground">Alertas</p>
-                  <p className="text-lg font-bold">2</p>
-                </div>
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <AlertCircle
+                className={`h-8 w-8 ${hasAlert ? "text-warning" : "text-muted-foreground"}`}
+              />
+              <div>
+                <p className="text-xs text-muted-foreground">Días restantes</p>
+                <p className="text-lg font-bold">
+                  {daysUntilExpiry > 0 ? daysUntilExpiry : "Vencido"}
+                </p>
               </div>
-            </CardContent>
-          </Card>
-        </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
         {/* Tabs */}
         <Tabs defaultValue="summary" className="space-y-6">
@@ -110,19 +312,43 @@ export default function ContractDetailPage() {
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <p className="text-sm text-muted-foreground">Tipo de Contrato</p>
-                      <p className="font-medium">Servicios</p>
+                      <p className="font-medium capitalize">{contract.type}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Jurisdicción</p>
-                      <p className="font-medium">México</p>
+                      <p className="text-sm text-muted-foreground">Estado</p>
+                      <p className="font-medium capitalize">{t(contract.status)}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Ley Aplicable</p>
-                      <p className="font-medium">Código Civil Federal</p>
+                      <p className="text-sm text-muted-foreground">Fecha de Inicio</p>
+                      <p className="font-medium">
+                        {startDate.toLocaleDateString("es-MX", {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        })}
+                      </p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Firma</p>
-                      <p className="font-medium">15 Enero 2024</p>
+                      <p className="text-sm text-muted-foreground">Fecha de Vencimiento</p>
+                      <p className="font-medium">
+                        {endDate.toLocaleDateString("es-MX", {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        })}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Creado</p>
+                      <p className="font-medium">
+                        {new Date(contract.createdAt).toLocaleDateString("es-MX")}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Última Actualización</p>
+                      <p className="font-medium">
+                        {new Date(contract.updatedAt).toLocaleDateString("es-MX")}
+                      </p>
                     </div>
                   </div>
                 </CardContent>
@@ -134,34 +360,40 @@ export default function ContractDetailPage() {
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="p-3 rounded-lg bg-muted/50">
-                    <p className="font-medium">Proveedor</p>
-                    <p className="text-sm text-muted-foreground">TechCorp SA</p>
+                    <p className="font-medium">Cliente</p>
+                    <p className="text-sm text-muted-foreground">{contract.client}</p>
                   </div>
                   <div className="p-3 rounded-lg bg-muted/50">
-                    <p className="font-medium">Cliente</p>
-                    <p className="text-sm text-muted-foreground">LegalHub Inc</p>
+                    <p className="font-medium">Proveedor</p>
+                    <p className="text-sm text-muted-foreground">LegalReno</p>
                   </div>
                 </CardContent>
               </Card>
 
               <Card className="md:col-span-2">
                 <CardHeader>
-                  <CardTitle>SLA y Penalizaciones</CardTitle>
+                  <CardTitle>Descripción del Contrato</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-2 text-sm">
-                    <p>
-                      <strong>Tiempo de Respuesta:</strong> 24 horas para incidentes críticos
-                    </p>
-                    <p>
-                      <strong>Disponibilidad:</strong> 99.9% uptime mensual
-                    </p>
-                    <p>
-                      <strong>Penalización:</strong> 5% del monto mensual por incumplimiento
-                    </p>
-                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {contract.description || "Sin descripción disponible"}
+                  </p>
                 </CardContent>
               </Card>
+
+              {contract.riskNotes && (
+                <Card className="md:col-span-2">
+                  <CardHeader>
+                    <CardTitle>Notas de Riesgo</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex gap-3 p-4 rounded-lg bg-warning/10 border border-warning/20">
+                      <Shield className="h-5 w-5 text-warning flex-shrink-0 mt-0.5" />
+                      <p className="text-sm">{contract.riskNotes}</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
             </div>
           </TabsContent>
 
@@ -171,33 +403,62 @@ export default function ContractDetailPage() {
                 <CardTitle>Cláusulas del Contrato</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-3">
-                  {[
-                    { name: "Confidencialidad", risk: "low" },
-                    { name: "No Competencia", risk: "medium" },
-                    { name: "Responsabilidad", risk: "high" },
-                    { name: "Fuerza Mayor", risk: "low" },
-                    { name: "Terminación", risk: "medium" },
-                  ].map((clause, index) => (
-                    <div key={index} className="flex items-center justify-between p-4 rounded-lg border border-border">
-                      <div>
-                        <p className="font-medium">{clause.name}</p>
-                        <p className="text-sm text-muted-foreground">Cláusula {index + 1}</p>
-                      </div>
-                      <Badge
-                        className={
-                          clause.risk === "low"
-                            ? "bg-success/10 text-success"
-                            : clause.risk === "medium"
-                              ? "bg-warning/10 text-warning"
-                              : "bg-destructive/10 text-destructive"
-                        }
-                      >
-                        {t(clause.risk)}
-                      </Badge>
-                    </div>
-                  ))}
-                </div>
+                {contract.clauses && contract.clauses.length > 0 ? (
+                  <div className="space-y-3">
+                    {contract.clauses
+                      .sort((a, b) => a.order - b.order)
+                      .map((clause, index) => (
+                        <div
+                          key={index}
+                          className="p-4 rounded-lg border border-border hover:bg-accent/50 transition-colors cursor-pointer"
+                          onClick={() => {
+                            setSelectedClause(clause)
+                            setIsClauseModalOpen(true)
+                          }}
+                        >
+                          <div className="flex items-start justify-between mb-2">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-1">
+                                <p className="font-medium">{clause.name}</p>
+                                <Badge
+                                  className={
+                                    clause.riskLevel === "low"
+                                      ? "bg-success/10 text-success"
+                                      : clause.riskLevel === "medium"
+                                        ? "bg-warning/10 text-warning"
+                                        : "bg-destructive/10 text-destructive"
+                                  }
+                                >
+                                  {t(clause.riskLevel)}
+                                </Badge>
+                              </div>
+                              <p className="text-sm text-muted-foreground">
+                                Cláusula {clause.order}
+                              </p>
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                setSelectedClause(clause)
+                                setIsClauseModalOpen(true)
+                              }}
+                            >
+                              <Info className="h-4 w-4" />
+                            </Button>
+                          </div>
+                          <p className="text-sm mt-2 line-clamp-2">{clause.description}</p>
+                        </div>
+                      ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8 text-muted-foreground">
+                    <FileText className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                    <p>No hay cláusulas registradas para este contrato</p>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
@@ -208,102 +469,101 @@ export default function ContractDetailPage() {
                 <CardTitle>{t("documents")}</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="mb-4 flex items-center justify-between">
-                  <div className="relative flex-1 max-w-md">
-                    <input
-                      type="text"
-                      placeholder="Buscar documentos..."
-                      className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
-                    />
-                  </div>
-                  <Button className="bg-primary">
-                    <Plus className="mr-2 h-4 w-4" />
-                    Agregar nuevo documento
-                  </Button>
-                </div>
+                {contract.documents && contract.documents.length > 0 ? (
+                  <>
+                    <div className="mb-4 flex items-center justify-between">
+                      <p className="text-sm text-muted-foreground">
+                        {contract.documents.length} documento(s) adjunto(s)
+                      </p>
+                      <Button className="bg-primary">
+                        <Plus className="mr-2 h-4 w-4" />
+                        Agregar documento
+                      </Button>
+                    </div>
 
-                <div className="grid gap-4 lg:grid-cols-3">
-                  <div className="lg:col-span-2">
                     <div className="rounded-lg border">
                       <table className="w-full">
                         <thead className="border-b bg-muted/50">
                           <tr>
-                            <th className="p-3 text-left text-sm font-medium">Documentos</th>
-                            <th className="p-3 text-left text-sm font-medium">Actualización</th>
+                            <th className="p-3 text-left text-sm font-medium">Documento</th>
+                            <th className="p-3 text-left text-sm font-medium">Subido por</th>
+                            <th className="p-3 text-left text-sm font-medium">Fecha</th>
+                            <th className="p-3 text-left text-sm font-medium">Estado</th>
                             <th className="p-3 text-left text-sm font-medium">Acciones</th>
-                            <th className="p-3 text-left text-sm font-medium">Estatus</th>
                           </tr>
                         </thead>
                         <tbody>
-                          {[
-                            {
-                              name: "Carga De Contrato",
-                              type: "Contract Upload",
-                              date: "29/10/2025",
-                              status: "pending",
-                            },
-                            {
-                              name: "Especificación Técnica",
-                              type: "Technical Specification",
-                              date: "28/10/2025",
-                              status: "approved",
-                            },
-                            {
-                              name: "Anexo Financiero",
-                              type: "Financial Annex",
-                              date: "27/10/2025",
-                              status: "approved",
-                            },
-                          ].map((doc, index) => (
+                          {contract.documents.map((doc, index) => (
                             <tr key={index} className="border-b hover:bg-muted/30">
                               <td className="p-3">
-                                <div>
-                                  <p className="font-medium text-sm">{doc.name}</p>
-                                  <p className="text-xs text-muted-foreground">{doc.type}</p>
+                                <div className="flex items-center gap-2">
+                                  <FileText className="h-4 w-4 text-primary" />
+                                  <div>
+                                    <p className="font-medium text-sm">{doc.name}</p>
+                                    <p className="text-xs text-muted-foreground">{doc.type}</p>
+                                  </div>
                                 </div>
                               </td>
-                              <td className="p-3 text-sm">{doc.date}</td>
-                              <td className="p-3">
-                                <div className="flex gap-1">
-                                  <Button variant="ghost" size="icon" className="h-8 w-8">
-                                    <FileText className="h-4 w-4" />
-                                  </Button>
-                                  <Button variant="ghost" size="icon" className="h-8 w-8">
-                                    <Download className="h-4 w-4" />
-                                  </Button>
-                                </div>
+                              <td className="p-3 text-sm">{doc.uploadedBy}</td>
+                              <td className="p-3 text-sm">
+                                {new Date(doc.uploadedAt).toLocaleDateString("es-MX")}
                               </td>
                               <td className="p-3">
                                 <Badge
                                   className={
-                                    doc.status === "pending"
-                                      ? "bg-yellow-100 text-yellow-800"
-                                      : "bg-green-100 text-green-800"
+                                    doc.status === "approved"
+                                      ? "bg-success/10 text-success"
+                                      : doc.status === "pending"
+                                        ? "bg-warning/10 text-warning"
+                                        : "bg-destructive/10 text-destructive"
                                   }
                                 >
-                                  {doc.status === "pending" ? "Pending" : "Approved"}
+                                  {doc.status === "approved"
+                                    ? "Aprobado"
+                                    : doc.status === "pending"
+                                      ? "Pendiente"
+                                      : "Rechazado"}
                                 </Badge>
+                              </td>
+                              <td className="p-3">
+                                <div className="flex gap-1">
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-8 w-8"
+                                    title="Ver"
+                                    onClick={() => handlePreviewDocument(doc)}
+                                  >
+                                    <FileText className="h-4 w-4" />
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-8 w-8"
+                                    title="Descargar"
+                                    onClick={() => handleDownloadDocument(doc)}
+                                  >
+                                    <Download className="h-4 w-4" />
+                                  </Button>
+                                </div>
                               </td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
                     </div>
+                  </>
+                ) : (
+                  <div className="text-center py-12 text-muted-foreground">
+                    <FileText className="h-16 w-16 mx-auto mb-4 opacity-50" />
+                    <p className="text-lg font-medium mb-2">No hay documentos adjuntos</p>
+                    <p className="text-sm mb-4">Agrega documentos relacionados con este contrato</p>
+                    <Button>
+                      <Plus className="mr-2 h-4 w-4" />
+                      Agregar primer documento
+                    </Button>
                   </div>
-
-                  <div className="lg:col-span-1">
-                    <div className="rounded-lg border bg-card p-4 sticky top-6">
-                      <h3 className="mb-4 font-semibold text-sm">Previsualización</h3>
-                      <div className="flex min-h-[500px] items-center justify-center rounded-lg border-2 border-dashed bg-muted/20 p-6">
-                        <div className="text-center">
-                          <FileText className="mx-auto mb-3 h-16 w-16 text-muted-foreground" />
-                          <p className="text-sm font-medium text-foreground mb-1">Vista previa del documento</p>
-                          <p className="text-xs text-muted-foreground">Selecciona un documento para ver su contenido</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
@@ -315,24 +575,66 @@ export default function ContractDetailPage() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  <div className="flex gap-3 p-4 rounded-lg bg-warning/10 border border-warning/20">
-                    <AlertCircle className="h-5 w-5 text-warning flex-shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-medium text-sm">Renovación Próxima</p>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        El contrato vence en 60 días - 1 Febrero 2025
-                      </p>
+                  {daysUntilExpiry < 0 ? (
+                    <div className="flex gap-3 p-4 rounded-lg bg-destructive/10 border border-destructive/20">
+                      <AlertCircle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-medium text-sm">Contrato Vencido</p>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          El contrato venció el{" "}
+                          {endDate.toLocaleDateString("es-MX", {
+                            year: "numeric",
+                            month: "long",
+                            day: "numeric",
+                          })}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex gap-3 p-4 rounded-lg bg-info/10 border border-info/20">
-                    <AlertCircle className="h-5 w-5 text-info flex-shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-medium text-sm">Revisión de SLA</p>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        Revisión trimestral programada para 15 Diciembre 2024
-                      </p>
+                  ) : daysUntilExpiry < 30 ? (
+                    <div className="flex gap-3 p-4 rounded-lg bg-destructive/10 border border-destructive/20">
+                      <AlertCircle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-medium text-sm">Renovación Urgente</p>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          El contrato vence en {daysUntilExpiry} días -{" "}
+                          {endDate.toLocaleDateString("es-MX")}
+                        </p>
+                      </div>
                     </div>
-                  </div>
+                  ) : daysUntilExpiry < 90 ? (
+                    <div className="flex gap-3 p-4 rounded-lg bg-warning/10 border border-warning/20">
+                      <AlertCircle className="h-5 w-5 text-warning flex-shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-medium text-sm">Renovación Próxima</p>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          El contrato vence en {daysUntilExpiry} días -{" "}
+                          {endDate.toLocaleDateString("es-MX")}
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex gap-3 p-4 rounded-lg bg-success/10 border border-success/20">
+                      <AlertCircle className="h-5 w-5 text-success flex-shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-medium text-sm">Contrato Vigente</p>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          El contrato está vigente. Vence en {daysUntilExpiry} días.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {contract.riskLevel === "high" && (
+                    <div className="flex gap-3 p-4 rounded-lg bg-destructive/10 border border-destructive/20">
+                      <Shield className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-medium text-sm">Riesgo Alto</p>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          {contract.riskNotes || "Este contrato requiere atención especial"}
+                        </p>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -344,45 +646,120 @@ export default function ContractDetailPage() {
                 <CardTitle>{t("history")}</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  {[
-                    {
-                      date: "15 Enero 2024",
-                      event: "Contrato firmado",
-                      user: "RENO FMS",
-                    },
-                    {
-                      date: "10 Enero 2024",
-                      event: "Enviado para firma",
-                      user: "Legal Team",
-                    },
-                    {
-                      date: "5 Enero 2024",
-                      event: "Revisión completada",
-                      user: "Legal Team",
-                    },
-                    {
-                      date: "1 Enero 2024",
-                      event: "Contrato creado",
-                      user: "RENO FMS",
-                    },
-                  ].map((item, index) => (
-                    <div key={index} className="flex gap-4">
-                      <div className="w-2 bg-primary rounded-full flex-shrink-0" />
-                      <div className="flex-1 pb-4">
-                        <p className="font-medium">{item.event}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {item.date} • {item.user}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                {contract.history && contract.history.length > 0 ? (
+                  <div className="space-y-4">
+                    {contract.history
+                      .sort(
+                        (a, b) =>
+                          new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+                      )
+                      .map((item, index) => (
+                        <div key={index} className="flex gap-4">
+                          <div className="flex flex-col items-center">
+                            <div className="w-3 h-3 bg-primary rounded-full flex-shrink-0" />
+                            {index < contract.history!.length - 1 && (
+                              <div className="w-0.5 flex-1 bg-border mt-2" />
+                            )}
+                          </div>
+                          <div className="flex-1 pb-6">
+                            <p className="font-medium">{item.event}</p>
+                            {item.description && (
+                              <p className="text-sm text-muted-foreground mt-1">
+                                {item.description}
+                              </p>
+                            )}
+                            <p className="text-xs text-muted-foreground mt-2">
+                              {new Date(item.timestamp).toLocaleDateString("es-MX", {
+                                year: "numeric",
+                                month: "long",
+                                day: "numeric",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })}{" "}
+                              • {item.user}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8 text-muted-foreground">
+                    <Clock className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                    <p>No hay historial registrado para este contrato</p>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
         </Tabs>
-      </main>
+
+        {/* Modal de Cláusula */}
+        <Dialog open={isClauseModalOpen} onOpenChange={setIsClauseModalOpen}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5 text-primary" />
+                {selectedClause?.name}
+              </DialogTitle>
+              <DialogDescription>
+                Cláusula {selectedClause?.order} del contrato
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <div className="flex items-center gap-2 mb-3">
+                  <Badge
+                    className={
+                      selectedClause?.riskLevel === "low"
+                        ? "bg-success/10 text-success"
+                        : selectedClause?.riskLevel === "medium"
+                          ? "bg-warning/10 text-warning"
+                          : "bg-destructive/10 text-destructive"
+                    }
+                  >
+                    Riesgo: {t(selectedClause?.riskLevel || "low")}
+                  </Badge>
+                </div>
+                <div className="prose prose-sm max-w-none">
+                  <p className="text-sm leading-relaxed">{selectedClause?.description}</p>
+                </div>
+              </div>
+
+              {selectedClause?.riskLevel === "high" && (
+                <div className="flex gap-3 p-4 rounded-lg bg-destructive/10 border border-destructive/20">
+                  <AlertCircle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-medium text-sm">Atención Requerida</p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Esta cláusula tiene un nivel de riesgo alto y requiere revisión especial.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {selectedClause?.riskLevel === "medium" && (
+                <div className="flex gap-3 p-4 rounded-lg bg-warning/10 border border-warning/20">
+                  <AlertCircle className="h-5 w-5 text-warning flex-shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-medium text-sm">Revisión Recomendada</p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Esta cláusula tiene un nivel de riesgo medio. Se recomienda revisión legal.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 pt-4 border-t">
+                <Button
+                  variant="outline"
+                  onClick={() => setIsClauseModalOpen(false)}
+                >
+                  Cerrar
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
     </div>
   )
 }
