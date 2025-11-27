@@ -208,3 +208,17 @@ export interface Notification {
   read: boolean
   createdAt: Date
 }
+
+// AI Conversation Schema
+export interface AIConversation {
+  _id: ObjectId
+  userId: ObjectId
+  title: string
+  messages: {
+    role: "user" | "assistant"
+    content: string
+    timestamp: Date
+  }[]
+  createdAt: Date
+  updatedAt: Date
+}
