@@ -117,14 +117,45 @@ export default function NewTenderPage() {
     e.preventDefault()
     setLoading(true)
 
-    setTimeout(() => {
-      toast({
-        title: "Licitación creada",
-        description: "La licitación ha sido creada exitosamente",
+    try {
+      const response = await fetch("/api/tenders", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title: formData.name,
+          entity: formData.entity,
+          description: formData.description,
+          amount: parseFloat(formData.estimatedValue) || 0,
+          currency: formData.currency,
+          deadline: formData.deadline,
+          status: "open",
+          requirements: formData.requirements ? formData.requirements.split("\n").filter(r => r.trim()) : [],
+        }),
       })
+
+      const data = await response.json()
+
+      if (data.success) {
+        toast({
+          title: "Licitación creada",
+          description: "La licitación ha sido creada exitosamente",
+        })
+        router.push("/tenders")
+      } else {
+        throw new Error(data.error || "Error al crear licitación")
+      }
+    } catch (error: any) {
+      console.error("Error creating tender:", error)
+      toast({
+        title: "Error",
+        description: error.message || "No se pudo crear la licitación",
+        variant: "destructive",
+      })
+    } finally {
       setLoading(false)
-      router.push("/tenders")
-    }, 1500)
+    }
   }
 
   return (

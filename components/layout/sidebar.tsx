@@ -17,6 +17,7 @@ import {
   MessageSquare,
   Settings,
   Scale,
+  Users,
 } from "lucide-react"
 
 const navigationItems = [
@@ -29,6 +30,7 @@ const navigationItems = [
   { key: "legalRpas", href: "/rpas", icon: Bot },
   { key: "knowledgeBase", href: "/knowledge", icon: BookOpen },
   { key: "aiChat", href: "/ai-chat", icon: MessageSquare },
+  { key: "users", href: "/users", icon: Users },
   { key: "settings", href: "/settings", icon: Settings },
 ]
 

@@ -180,13 +180,13 @@ export default function ContractDetailPage() {
         <Link href="/contracts">
           <Button variant="ghost" className="gap-2">
             <ArrowLeft className="h-4 w-4" />
-            Volver a Contratos
+            {t("backToContracts")}
           </Button>
         </Link>
         <Link href={`/contracts/${contract._id}/edit`}>
           <Button className="gap-2">
             <Edit className="h-4 w-4" />
-            Editar Contrato
+            {t("editContract")}
           </Button>
         </Link>
       </div>
@@ -232,7 +232,7 @@ export default function ContractDetailPage() {
             <div className="flex items-center gap-3">
               <FileText className="h-8 w-8 text-primary" />
               <div>
-                <p className="text-xs text-muted-foreground">Monto</p>
+                <p className="text-xs text-muted-foreground">{t("amount")}</p>
                 <p className="text-lg font-bold">
                   {contract.currency} {contract.amount.toLocaleString()}
                 </p>
@@ -246,7 +246,7 @@ export default function ContractDetailPage() {
             <div className="flex items-center gap-3">
               <Clock className="h-8 w-8 text-info" />
               <div>
-                <p className="text-xs text-muted-foreground">Vigencia</p>
+                <p className="text-xs text-muted-foreground">{t("validity")}</p>
                 <p className="text-lg font-bold">
                   {startDate.getFullYear()} - {endDate.getFullYear()}
                 </p>
@@ -268,7 +268,7 @@ export default function ContractDetailPage() {
                 }`}
               />
               <div>
-                <p className="text-xs text-muted-foreground">Riesgo</p>
+                <p className="text-xs text-muted-foreground">{t("riskLevel")}</p>
                 <p className="text-lg font-bold capitalize">{t(contract.riskLevel)}</p>
               </div>
             </div>
@@ -282,9 +282,9 @@ export default function ContractDetailPage() {
                 className={`h-8 w-8 ${hasAlert ? "text-warning" : "text-muted-foreground"}`}
               />
               <div>
-                <p className="text-xs text-muted-foreground">Días restantes</p>
+                <p className="text-xs text-muted-foreground">{t("daysRemaining")}</p>
                 <p className="text-lg font-bold">
-                  {daysUntilExpiry > 0 ? daysUntilExpiry : "Vencido"}
+                  {daysUntilExpiry > 0 ? daysUntilExpiry : t("expired")}
                 </p>
               </div>
             </div>
@@ -295,8 +295,8 @@ export default function ContractDetailPage() {
         {/* Tabs */}
         <Tabs defaultValue="summary" className="space-y-6">
           <TabsList>
-            <TabsTrigger value="summary">Resumen</TabsTrigger>
-            <TabsTrigger value="clauses">Cláusulas</TabsTrigger>
+            <TabsTrigger value="summary">{t("summary")}</TabsTrigger>
+            <TabsTrigger value="clauses">{t("clauses")}</TabsTrigger>
             <TabsTrigger value="documents">{t("documents")}</TabsTrigger>
             <TabsTrigger value="alerts">{t("alerts")}</TabsTrigger>
             <TabsTrigger value="history">{t("history")}</TabsTrigger>
@@ -306,20 +306,20 @@ export default function ContractDetailPage() {
             <div className="grid gap-6 md:grid-cols-2">
               <Card>
                 <CardHeader>
-                  <CardTitle>Información General</CardTitle>
+                  <CardTitle>{t("generalInformation")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <p className="text-sm text-muted-foreground">Tipo de Contrato</p>
-                      <p className="font-medium capitalize">{contract.type}</p>
+                      <p className="text-sm text-muted-foreground">{t("contractType")}</p>
+                      <p className="font-medium capitalize">{t(contract.type)}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Estado</p>
+                      <p className="text-sm text-muted-foreground">{t("status")}</p>
                       <p className="font-medium capitalize">{t(contract.status)}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Fecha de Inicio</p>
+                      <p className="text-sm text-muted-foreground">{t("startDate")}</p>
                       <p className="font-medium">
                         {startDate.toLocaleDateString("es-MX", {
                           year: "numeric",
@@ -329,7 +329,7 @@ export default function ContractDetailPage() {
                       </p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Fecha de Vencimiento</p>
+                      <p className="text-sm text-muted-foreground">{t("endDate")}</p>
                       <p className="font-medium">
                         {endDate.toLocaleDateString("es-MX", {
                           year: "numeric",
@@ -339,13 +339,13 @@ export default function ContractDetailPage() {
                       </p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Creado</p>
+                      <p className="text-sm text-muted-foreground">{t("createdDate")}</p>
                       <p className="font-medium">
                         {new Date(contract.createdAt).toLocaleDateString("es-MX")}
                       </p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Última Actualización</p>
+                      <p className="text-sm text-muted-foreground">{t("lastUpdate")}</p>
                       <p className="font-medium">
                         {new Date(contract.updatedAt).toLocaleDateString("es-MX")}
                       </p>
@@ -356,15 +356,15 @@ export default function ContractDetailPage() {
 
               <Card>
                 <CardHeader>
-                  <CardTitle>Partes del Contrato</CardTitle>
+                  <CardTitle>{t("contractParties")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="p-3 rounded-lg bg-muted/50">
-                    <p className="font-medium">Cliente</p>
+                    <p className="font-medium">{t("client")}</p>
                     <p className="text-sm text-muted-foreground">{contract.client}</p>
                   </div>
                   <div className="p-3 rounded-lg bg-muted/50">
-                    <p className="font-medium">Proveedor</p>
+                    <p className="font-medium">{t("provider")}</p>
                     <p className="text-sm text-muted-foreground">LegalReno</p>
                   </div>
                 </CardContent>
@@ -372,7 +372,7 @@ export default function ContractDetailPage() {
 
               <Card className="md:col-span-2">
                 <CardHeader>
-                  <CardTitle>Descripción del Contrato</CardTitle>
+                  <CardTitle>{t("contractDescription")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-muted-foreground">
@@ -384,7 +384,7 @@ export default function ContractDetailPage() {
               {contract.riskNotes && (
                 <Card className="md:col-span-2">
                   <CardHeader>
-                    <CardTitle>Notas de Riesgo</CardTitle>
+                    <CardTitle>{t("riskNotes")}</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="flex gap-3 p-4 rounded-lg bg-warning/10 border border-warning/20">
@@ -400,7 +400,7 @@ export default function ContractDetailPage() {
           <TabsContent value="clauses">
             <Card>
               <CardHeader>
-                <CardTitle>Cláusulas del Contrato</CardTitle>
+                <CardTitle>{t("contractClauses")}</CardTitle>
               </CardHeader>
               <CardContent>
                 {contract.clauses && contract.clauses.length > 0 ? (
@@ -433,7 +433,7 @@ export default function ContractDetailPage() {
                                 </Badge>
                               </div>
                               <p className="text-sm text-muted-foreground">
-                                Cláusula {clause.order}
+                                {t("clause")} {clause.order}
                               </p>
                             </div>
                             <Button
@@ -456,7 +456,7 @@ export default function ContractDetailPage() {
                 ) : (
                   <div className="text-center py-8 text-muted-foreground">
                     <FileText className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                    <p>No hay cláusulas registradas para este contrato</p>
+                    <p>{t("noClauses")}</p>
                   </div>
                 )}
               </CardContent>
@@ -477,7 +477,7 @@ export default function ContractDetailPage() {
                       </p>
                       <Button className="bg-primary">
                         <Plus className="mr-2 h-4 w-4" />
-                        Agregar documento
+                        {t("addDocument")}
                       </Button>
                     </div>
 
@@ -485,11 +485,11 @@ export default function ContractDetailPage() {
                       <table className="w-full">
                         <thead className="border-b bg-muted/50">
                           <tr>
-                            <th className="p-3 text-left text-sm font-medium">Documento</th>
-                            <th className="p-3 text-left text-sm font-medium">Subido por</th>
-                            <th className="p-3 text-left text-sm font-medium">Fecha</th>
-                            <th className="p-3 text-left text-sm font-medium">Estado</th>
-                            <th className="p-3 text-left text-sm font-medium">Acciones</th>
+                            <th className="p-3 text-left text-sm font-medium">{t("documentName")}</th>
+                            <th className="p-3 text-left text-sm font-medium">{t("uploadedBy")}</th>
+                            <th className="p-3 text-left text-sm font-medium">{t("date")}</th>
+                            <th className="p-3 text-left text-sm font-medium">{t("status")}</th>
+                            <th className="p-3 text-left text-sm font-medium">{t("actions")}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -556,11 +556,11 @@ export default function ContractDetailPage() {
                 ) : (
                   <div className="text-center py-12 text-muted-foreground">
                     <FileText className="h-16 w-16 mx-auto mb-4 opacity-50" />
-                    <p className="text-lg font-medium mb-2">No hay documentos adjuntos</p>
+                    <p className="text-lg font-medium mb-2">{t("noDocuments")}</p>
                     <p className="text-sm mb-4">Agrega documentos relacionados con este contrato</p>
                     <Button>
                       <Plus className="mr-2 h-4 w-4" />
-                      Agregar primer documento
+                      {t("addFirstDocument")}
                     </Button>
                   </div>
                 )}
@@ -579,7 +579,7 @@ export default function ContractDetailPage() {
                     <div className="flex gap-3 p-4 rounded-lg bg-destructive/10 border border-destructive/20">
                       <AlertCircle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
                       <div>
-                        <p className="font-medium text-sm">Contrato Vencido</p>
+                        <p className="font-medium text-sm">{t("contractExpired")}</p>
                         <p className="text-sm text-muted-foreground mt-1">
                           El contrato venció el{" "}
                           {endDate.toLocaleDateString("es-MX", {
@@ -594,9 +594,9 @@ export default function ContractDetailPage() {
                     <div className="flex gap-3 p-4 rounded-lg bg-destructive/10 border border-destructive/20">
                       <AlertCircle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
                       <div>
-                        <p className="font-medium text-sm">Renovación Urgente</p>
+                        <p className="font-medium text-sm">{t("urgentRenewal")}</p>
                         <p className="text-sm text-muted-foreground mt-1">
-                          El contrato vence en {daysUntilExpiry} días -{" "}
+                          {t("expiresIn")} {daysUntilExpiry} {t("days")} -{" "}
                           {endDate.toLocaleDateString("es-MX")}
                         </p>
                       </div>
@@ -605,9 +605,9 @@ export default function ContractDetailPage() {
                     <div className="flex gap-3 p-4 rounded-lg bg-warning/10 border border-warning/20">
                       <AlertCircle className="h-5 w-5 text-warning flex-shrink-0 mt-0.5" />
                       <div>
-                        <p className="font-medium text-sm">Renovación Próxima</p>
+                        <p className="font-medium text-sm">{t("upcomingRenewal")}</p>
                         <p className="text-sm text-muted-foreground mt-1">
-                          El contrato vence en {daysUntilExpiry} días -{" "}
+                          {t("expiresIn")} {daysUntilExpiry} {t("days")} -{" "}
                           {endDate.toLocaleDateString("es-MX")}
                         </p>
                       </div>
@@ -616,9 +616,9 @@ export default function ContractDetailPage() {
                     <div className="flex gap-3 p-4 rounded-lg bg-success/10 border border-success/20">
                       <AlertCircle className="h-5 w-5 text-success flex-shrink-0 mt-0.5" />
                       <div>
-                        <p className="font-medium text-sm">Contrato Vigente</p>
+                        <p className="font-medium text-sm">{t("activeContract")}</p>
                         <p className="text-sm text-muted-foreground mt-1">
-                          El contrato está vigente. Vence en {daysUntilExpiry} días.
+                          {t("expiresIn")} {daysUntilExpiry} {t("days")}.
                         </p>
                       </div>
                     </div>
@@ -628,7 +628,7 @@ export default function ContractDetailPage() {
                     <div className="flex gap-3 p-4 rounded-lg bg-destructive/10 border border-destructive/20">
                       <Shield className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
                       <div>
-                        <p className="font-medium text-sm">Riesgo Alto</p>
+                        <p className="font-medium text-sm">{t("highRisk")}</p>
                         <p className="text-sm text-muted-foreground mt-1">
                           {contract.riskNotes || "Este contrato requiere atención especial"}
                         </p>
@@ -685,7 +685,7 @@ export default function ContractDetailPage() {
                 ) : (
                   <div className="text-center py-8 text-muted-foreground">
                     <Clock className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                    <p>No hay historial registrado para este contrato</p>
+                    <p>{t("noHistory")}</p>
                   </div>
                 )}
               </CardContent>
@@ -702,7 +702,7 @@ export default function ContractDetailPage() {
                 {selectedClause?.name}
               </DialogTitle>
               <DialogDescription>
-                Cláusula {selectedClause?.order} del contrato
+                {t("clause")} {selectedClause?.order} del contrato
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
@@ -717,7 +717,7 @@ export default function ContractDetailPage() {
                           : "bg-destructive/10 text-destructive"
                     }
                   >
-                    Riesgo: {t(selectedClause?.riskLevel || "low")}
+                    {t("riskLevel")}: {t(selectedClause?.riskLevel || "low")}
                   </Badge>
                 </div>
                 <div className="prose prose-sm max-w-none">
@@ -729,7 +729,7 @@ export default function ContractDetailPage() {
                 <div className="flex gap-3 p-4 rounded-lg bg-destructive/10 border border-destructive/20">
                   <AlertCircle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-medium text-sm">Atención Requerida</p>
+                    <p className="font-medium text-sm">{t("attentionRequired")}</p>
                     <p className="text-sm text-muted-foreground mt-1">
                       Esta cláusula tiene un nivel de riesgo alto y requiere revisión especial.
                     </p>
@@ -741,7 +741,7 @@ export default function ContractDetailPage() {
                 <div className="flex gap-3 p-4 rounded-lg bg-warning/10 border border-warning/20">
                   <AlertCircle className="h-5 w-5 text-warning flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-medium text-sm">Revisión Recomendada</p>
+                    <p className="font-medium text-sm">{t("reviewRecommended")}</p>
                     <p className="text-sm text-muted-foreground mt-1">
                       Esta cláusula tiene un nivel de riesgo medio. Se recomienda revisión legal.
                     </p>
@@ -754,7 +754,7 @@ export default function ContractDetailPage() {
                   variant="outline"
                   onClick={() => setIsClauseModalOpen(false)}
                 >
-                  Cerrar
+                  {t("close")}
                 </Button>
               </div>
             </div>

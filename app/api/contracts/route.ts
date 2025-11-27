@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth"
 import { getCollection } from "@/lib/db"
 import { Contract } from "@/lib/db/schema"
 import { ObjectId } from "mongodb"
+import { createNotification } from "@/lib/notifications"
 
 // GET - Obtener todos los contratos del usuario
 export async function GET(request: Request) {
@@ -135,6 +136,16 @@ export async function POST(request: Request) {
     }
 
     const result = await contracts.insertOne(newContract as any)
+
+    // Crear notificación para el usuario
+    await createNotification({
+      userId: (session.user as any).id,
+      type: "contract_created",
+      title: "Nuevo contrato creado",
+      message: `Se ha creado el contrato "${name}" con ${client}. Fecha de finalización: ${new Date(endDate).toLocaleDateString()}`,
+      relatedId: result.insertedId,
+      relatedType: "contract",
+    })
 
     return NextResponse.json(
       {

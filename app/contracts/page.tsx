@@ -32,6 +32,7 @@ export default function ContractsPage() {
   
   const [contracts, setContracts] = useState<Contract[]>([])
   const [loading, setLoading] = useState(true)
+  const [searchInput, setSearchInput] = useState("")
   const [filters, setFilters] = useState({
     search: "",
     status: "all",
@@ -137,52 +138,77 @@ export default function ContractsPage() {
       {/* Filters */}
       <Card className="mb-6">
         <CardContent className="p-6">
-          <div className="grid gap-4 md:grid-cols-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input 
-                placeholder={t("search")} 
-                className="pl-9"
-                value={filters.search}
-                onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-              />
+          <div className="grid gap-4 md:grid-cols-5">
+            <div className="md:col-span-2 space-y-2">
+              <label className="text-sm font-medium text-muted-foreground">Buscar</label>
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input 
+                    placeholder={t("search")} 
+                    className="pl-9"
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        setFilters({ ...filters, search: searchInput })
+                      }
+                    }}
+                  />
+                </div>
+                <Button 
+                  variant="secondary"
+                  onClick={() => setFilters({ ...filters, search: searchInput })}
+                >
+                  <Search className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
-            <Select value={filters.status} onValueChange={(value) => setFilters({ ...filters, status: value })}>
-              <SelectTrigger>
-                <SelectValue placeholder={t("status")} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos</SelectItem>
-                <SelectItem value="active">{t("active")}</SelectItem>
-                <SelectItem value="draft">{t("draft")}</SelectItem>
-                <SelectItem value="expired">{t("expired")}</SelectItem>
-                <SelectItem value="terminated">Terminado</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={filters.riskLevel} onValueChange={(value) => setFilters({ ...filters, riskLevel: value })}>
-              <SelectTrigger>
-                <SelectValue placeholder="Nivel de Riesgo" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos</SelectItem>
-                <SelectItem value="low">{t("low")}</SelectItem>
-                <SelectItem value="medium">{t("medium")}</SelectItem>
-                <SelectItem value="high">{t("high")}</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={filters.type} onValueChange={(value) => setFilters({ ...filters, type: value })}>
-              <SelectTrigger>
-                <SelectValue placeholder={t("type")} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos</SelectItem>
-                <SelectItem value="services">Servicios</SelectItem>
-                <SelectItem value="nda">NDA</SelectItem>
-                <SelectItem value="lease">Arrendamiento</SelectItem>
-                <SelectItem value="purchase">Compra</SelectItem>
-                <SelectItem value="partnership">Asociación</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-muted-foreground">Estado</label>
+              <Select value={filters.status} onValueChange={(value) => setFilters({ ...filters, status: value })}>
+                <SelectTrigger>
+                  <SelectValue placeholder={t("status")} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos</SelectItem>
+                  <SelectItem value="active">{t("active")}</SelectItem>
+                  <SelectItem value="draft">{t("draft")}</SelectItem>
+                  <SelectItem value="expired">{t("expired")}</SelectItem>
+                  <SelectItem value="terminated">Terminado</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-muted-foreground">Nivel de Riesgo</label>
+              <Select value={filters.riskLevel} onValueChange={(value) => setFilters({ ...filters, riskLevel: value })}>
+                <SelectTrigger>
+                  <SelectValue placeholder={t("riskLevel")} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos</SelectItem>
+                  <SelectItem value="low">{t("low")}</SelectItem>
+                  <SelectItem value="medium">{t("medium")}</SelectItem>
+                  <SelectItem value="high">{t("high")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-muted-foreground">Tipo</label>
+              <Select value={filters.type} onValueChange={(value) => setFilters({ ...filters, type: value })}>
+                <SelectTrigger>
+                  <SelectValue placeholder={t("type")} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos</SelectItem>
+                  <SelectItem value="services">{t("services")}</SelectItem>
+                  <SelectItem value="nda">{t("nda")}</SelectItem>
+                  <SelectItem value="lease">{t("lease")}</SelectItem>
+                  <SelectItem value="purchase">{t("purchase")}</SelectItem>
+                  <SelectItem value="partnership">{t("partnership")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -190,7 +216,7 @@ export default function ContractsPage() {
       {/* Contracts Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Lista de Contratos</CardTitle>
+          <CardTitle>{t("contracts")}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
@@ -201,9 +227,9 @@ export default function ContractsPage() {
                   <th className="text-left p-3 font-medium text-sm text-muted-foreground">{t("client")}</th>
                   <th className="text-left p-3 font-medium text-sm text-muted-foreground">{t("type")}</th>
                   <th className="text-left p-3 font-medium text-sm text-muted-foreground">{t("amount")}</th>
-                  <th className="text-left p-3 font-medium text-sm text-muted-foreground">Vencimiento</th>
+                  <th className="text-left p-3 font-medium text-sm text-muted-foreground">{t("endDate")}</th>
                   <th className="text-left p-3 font-medium text-sm text-muted-foreground">{t("status")}</th>
-                  <th className="text-left p-3 font-medium text-sm text-muted-foreground">Riesgo</th>
+                  <th className="text-left p-3 font-medium text-sm text-muted-foreground">{t("riskLevel")}</th>
                   <th className="text-left p-3 font-medium text-sm text-muted-foreground">{t("actions")}</th>
                 </tr>
               </thead>
@@ -224,7 +250,7 @@ export default function ContractsPage() {
                         </div>
                       </td>
                       <td className="p-3 text-sm">{contract.client}</td>
-                      <td className="p-3 text-sm capitalize">{contract.type}</td>
+                      <td className="p-3 text-sm capitalize">{t(contract.type)}</td>
                       <td className="p-3 text-sm">
                         {contract.currency} {contract.amount.toLocaleString()}
                       </td>
@@ -260,19 +286,19 @@ export default function ContractsPage() {
                       <td className="p-3">
                         <div className="flex items-center gap-2">
                           <Link href={`/contracts/${contract._id}`}>
-                            <Button size="sm" variant="ghost" title="Ver">
+                            <Button size="sm" variant="ghost" title={t("view")}>
                               <Eye className="h-4 w-4" />
                             </Button>
                           </Link>
                           <Link href={`/contracts/${contract._id}/edit`}>
-                            <Button size="sm" variant="ghost" title="Editar">
+                            <Button size="sm" variant="ghost" title={t("edit")}>
                               <Edit className="h-4 w-4" />
                             </Button>
                           </Link>
                           <Button 
                             size="sm" 
                             variant="ghost" 
-                            title="Eliminar"
+                            title={t("delete")}
                             onClick={() => handleDelete(contract._id)}
                           >
                             <Trash2 className="h-4 w-4 text-destructive" />

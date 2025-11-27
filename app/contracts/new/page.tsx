@@ -27,6 +27,7 @@ interface ContractFormData {
   endDate: string
   riskLevel: string
   riskNotes: string
+  state: string
 }
 
 export default function NewContractPage() {
@@ -51,6 +52,7 @@ export default function NewContractPage() {
     endDate: "",
     riskLevel: "low",
     riskNotes: "",
+    state: "",
   })
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -451,6 +453,49 @@ export default function NewContractPage() {
                     value={formData.riskNotes}
                     onChange={(e) => handleFieldChange("riskNotes", e.target.value)}
                   />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="state">Estado de México</Label>
+                  <Select value={formData.state} onValueChange={(value) => handleFieldChange("state", value)}>
+                    <SelectTrigger id="state">
+                      <SelectValue placeholder="Selecciona un estado" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="CDMX">Ciudad de México</SelectItem>
+                      <SelectItem value="JAL">Jalisco</SelectItem>
+                      <SelectItem value="NL">Nuevo León</SelectItem>
+                      <SelectItem value="MEX">Estado de México</SelectItem>
+                      <SelectItem value="PUE">Puebla</SelectItem>
+                      <SelectItem value="GTO">Guanajuato</SelectItem>
+                      <SelectItem value="VER">Veracruz</SelectItem>
+                      <SelectItem value="QRO">Querétaro</SelectItem>
+                      <SelectItem value="CHIH">Chihuahua</SelectItem>
+                      <SelectItem value="COAH">Coahuila</SelectItem>
+                      <SelectItem value="TAMPS">Tamaulipas</SelectItem>
+                      <SelectItem value="SIN">Sinaloa</SelectItem>
+                      <SelectItem value="BCN">Baja California</SelectItem>
+                      <SelectItem value="YUC">Yucatán</SelectItem>
+                      <SelectItem value="SON">Sonora</SelectItem>
+                      <SelectItem value="CHIS">Chiapas</SelectItem>
+                      <SelectItem value="OAX">Oaxaca</SelectItem>
+                      <SelectItem value="TAB">Tabasco</SelectItem>
+                      <SelectItem value="CAMP">Campeche</SelectItem>
+                      <SelectItem value="QROO">Quintana Roo</SelectItem>
+                      <SelectItem value="AGS">Aguascalientes</SelectItem>
+                      <SelectItem value="BCS">Baja California Sur</SelectItem>
+                      <SelectItem value="COL">Colima</SelectItem>
+                      <SelectItem value="DGO">Durango</SelectItem>
+                      <SelectItem value="GRO">Guerrero</SelectItem>
+                      <SelectItem value="HGO">Hidalgo</SelectItem>
+                      <SelectItem value="MICH">Michoacán</SelectItem>
+                      <SelectItem value="MOR">Morelos</SelectItem>
+                      <SelectItem value="NAY">Nayarit</SelectItem>
+                      <SelectItem value="SLP">San Luis Potosí</SelectItem>
+                      <SelectItem value="TLAX">Tlaxcala</SelectItem>
+                      <SelectItem value="ZAC">Zacatecas</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               </CardContent>
             </Card>

@@ -27,6 +27,7 @@ export interface Contract {
   status: "draft" | "active" | "expired" | "terminated"
   riskLevel: "low" | "medium" | "high"
   riskNotes?: string
+  state?: string // Estado de México donde se ejecuta el contrato (ej: "CDMX", "JAL", "NL")
   fileUrl?: string
   clauses?: {
     name: string
@@ -64,8 +65,24 @@ export interface Tender {
   currency: "USD" | "EUR" | "MXN"
   deadline: Date
   status: "open" | "in-progress" | "submitted" | "awarded" | "rejected"
+  state?: string // Estado de México donde se publica la licitación (ej: "CDMX", "JAL", "NL")
   requirements?: string[]
-  documents?: string[]
+  documents?: {
+    name: string
+    type: string
+    url: string
+    uploadedAt: Date
+    uploadedBy: string
+    status: "pending" | "approved" | "rejected"
+  }[]
+  team?: {
+    userId: ObjectId
+    name: string
+    email: string
+    role: string
+    addedAt: Date
+    addedBy: string
+  }[]
   createdAt: Date
   updatedAt: Date
 }
@@ -177,4 +194,17 @@ export interface VerificationToken {
   identifier: string
   token: string
   expires: Date
+}
+
+// Notification Schema
+export interface Notification {
+  _id: ObjectId
+  userId: ObjectId
+  type: "tender_deadline" | "tender_created" | "contract_created" | "contract_expiring" | "team_added" | "document_uploaded"
+  title: string
+  message: string
+  relatedId?: ObjectId // ID de la licitación o contrato relacionado
+  relatedType?: "tender" | "contract"
+  read: boolean
+  createdAt: Date
 }

@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge"
 import { Plus, Search, AlertCircle, CheckCircle, Eye, FileText } from "lucide-react"
 import Link from "next/link"
 import { useToast } from "@/hooks/use-toast"
-import { useRouter } from "next/router"
+import { useRouter } from "next/navigation"
 
 export default function PldKycPage() {
   const { language } = useLanguage()

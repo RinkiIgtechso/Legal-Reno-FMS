@@ -1,11 +1,12 @@
 "use client"
 
-import { Bell, Globe, Menu } from "lucide-react"
+import { Globe, Menu } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { useLanguage, type Language } from "@/lib/i18n/language-context"
 import { useSidebar } from "@/lib/sidebar-context"
 import { UserMenu } from "./user-menu"
+import { NotificationsDropdown } from "@/components/notifications-dropdown"
 
 const languages = [
   { code: "es" as Language, name: "Español", flag: "🇪🇸" },
@@ -57,10 +58,7 @@ export function Topbar() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Button variant="ghost" size="icon" className="relative">
-            <Bell className="h-5 w-5" />
-            <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-destructive" />
-          </Button>
+          <NotificationsDropdown />
 
           <UserMenu />
         </div>
