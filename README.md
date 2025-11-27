@@ -108,9 +108,28 @@ npm run lint         # Ejecutar linter
 - ✅ Tema claro/oscuro
 - ✅ Chat con IA legal
 
+## 📚 Documentación
+
+Toda la documentación del proyecto está organizada en la carpeta `docs/`:
+
+- **[Guías de Configuración](docs/setup/)** - Setup, instalación y configuración inicial
+- **[Funcionalidades](docs/features/)** - Documentación de todas las características
+- **[APIs](docs/api/)** - Documentación de APIs e integraciones
+- **[Índice Completo](docs/README.md)** - Índice de toda la documentación
+
+### Documentos Importantes
+
+- 📖 [Empezar Aquí](docs/setup/EMPEZAR-AQUI.md) - Guía de inicio rápido
+- ⚙️ [Configuración](docs/setup/SETUP.md) - Setup completo del proyecto
+- 🔐 [Autenticación](docs/features/AUTENTICACION.md) - Sistema de autenticación
+- 🤖 [IA con Bedrock](docs/features/AMAZON-BEDROCK-IA-IMPLEMENTADO.md) - Integración con AWS
+- 🔌 [API RPA](docs/api/API-RPA-UIPATH-DOCUMENTACION.md) - Integración con UiPath
+
 ## 🔧 Solución de Problemas
 
-Ver **[INSTRUCCIONES.md](./INSTRUCCIONES.md)** para guía detallada de configuración y solución de problemas.
+- Ver [INSTRUCCIONES.md](docs/setup/INSTRUCCIONES.md) para configuración detallada
+- Ver [SOLUCION-BEDROCK-PERMISOS.md](docs/setup/SOLUCION-BEDROCK-PERMISOS.md) para problemas con AWS
+- Consulta la [documentación completa](docs/README.md) para más información
 
 ## 📄 Licencia
 

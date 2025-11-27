@@ -17,6 +17,7 @@ export async function GET(request: Request) {
     const status = searchParams.get("status")
     const priority = searchParams.get("priority")
     const search = searchParams.get("search")
+    const limit = searchParams.get("limit") ? parseInt(searchParams.get("limit")!) : undefined
 
     const tenders = await getCollection<Tender>("tenders")
     
@@ -40,7 +41,13 @@ export async function GET(request: Request) {
       ]
     }
 
-    const results = await tenders.find(query).sort({ createdAt: -1 }).toArray()
+    let tendersQuery = tenders.find(query).sort({ createdAt: -1 })
+    
+    if (limit) {
+      tendersQuery = tendersQuery.limit(limit)
+    }
+    
+    const results = await tendersQuery.toArray()
 
     return NextResponse.json({
       success: true,

@@ -19,6 +19,7 @@ export async function GET(request: Request) {
     const type = searchParams.get("type")
     const riskLevel = searchParams.get("riskLevel")
     const search = searchParams.get("search")
+    const limit = searchParams.get("limit") ? parseInt(searchParams.get("limit")!) : undefined
 
     const contracts = await getCollection<Contract>("contracts")
     
@@ -49,10 +50,13 @@ export async function GET(request: Request) {
       ]
     }
 
-    const contractsList = await contracts
-      .find(filter)
-      .sort({ createdAt: -1 })
-      .toArray()
+    let query = contracts.find(filter).sort({ createdAt: -1 })
+    
+    if (limit) {
+      query = query.limit(limit)
+    }
+    
+    const contractsList = await query.toArray()
 
     return NextResponse.json({
       success: true,
