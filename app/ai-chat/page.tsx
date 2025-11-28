@@ -58,6 +58,7 @@ export default function AIChatPage() {
   const [isLoadingMessages, setIsLoadingMessages] = useState(false)
   const [conversationToDelete, setConversationToDelete] = useState<string | null>(null)
   const [showSidebar, setShowSidebar] = useState(true)
+  const [isCreatingConversation, setIsCreatingConversation] = useState(false)
 
   // Cargar conversaciones al montar (solo una vez)
   useEffect(() => {
@@ -150,7 +151,15 @@ export default function AIChatPage() {
 
   // Crear nueva conversación
   const createNewConversation = async () => {
+    // Prevenir múltiples creaciones simultáneas
+    if (isCreatingConversation) {
+      console.log("Ya se está creando una conversación, ignorando...")
+      return
+    }
+    
     try {
+      setIsCreatingConversation(true)
+      
       const response = await fetch("/api/ai/conversations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -177,6 +186,8 @@ export default function AIChatPage() {
         description: "No se pudo crear la conversación",
         variant: "destructive"
       })
+    } finally {
+      setIsCreatingConversation(false)
     }
   }
 
@@ -192,15 +203,19 @@ export default function AIChatPage() {
         setConversations(prevConversations => {
           const remaining = prevConversations.filter(c => c._id !== id)
           
-          // Si eliminamos la conversación activa, cargar otra
+          // Si eliminamos la conversación activa
           if (currentConversation?._id === id) {
             if (remaining.length > 0) {
+              // Cargar la primera conversación restante
               loadConversation(remaining[0]._id)
             } else {
-              // Si no quedan conversaciones, crear una nueva
-              setTimeout(() => createNewConversation(), 100)
+              // Si no quedan conversaciones, limpiar estado
               setCurrentConversation(null)
               setMessages([])
+              // Crear una nueva conversación de forma controlada
+              if (!isCreatingConversation) {
+                createNewConversation()
+              }
             }
           }
           
@@ -370,65 +385,83 @@ export default function AIChatPage() {
   return (
     <div className="h-[calc(100vh-4rem)] flex bg-gradient-to-br from-background via-background to-primary/5">
       {/* Sidebar de conversaciones */}
-      <div className={`${showSidebar ? "w-80" : "w-0"} transition-all duration-300 border-r bg-card/30 backdrop-blur-sm flex flex-col overflow-hidden`}>
+      <div className={`${showSidebar ? "w-80" : "w-0"} transition-all duration-300 border-r bg-card flex flex-col overflow-hidden`}>
         {showSidebar && (
           <>
             {/* Header del sidebar */}
-            <div className="p-4 border-b">
+            <div className="p-4 border-b bg-background/50">
               <Button
                 onClick={createNewConversation}
                 className="w-full gap-2"
                 variant="default"
+                disabled={isLoadingConversations || isCreatingConversation}
               >
-                <Plus className="h-4 w-4" />
-                Nueva Conversación
+                {isCreatingConversation ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Creando...
+                  </>
+                ) : (
+                  <>
+                    <Plus className="h-4 w-4" />
+                    Nueva Conversación
+                  </>
+                )}
               </Button>
             </div>
 
             {/* Lista de conversaciones */}
-            <ScrollArea className="flex-1">
-              <div className="p-2 space-y-1">
-                {isLoadingConversations ? (
-                  <div className="flex items-center justify-center py-8">
-                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-                  </div>
-                ) : conversations.length === 0 ? (
-                  <div className="text-center py-8 text-sm text-muted-foreground">
+            <ScrollArea className="flex-1 p-2">
+              {isLoadingConversations ? (
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                </div>
+              ) : conversations.length === 0 ? (
+                <div className="text-center py-8 px-4">
+                  <MessageSquare className="h-12 w-12 mx-auto mb-3 text-muted-foreground/50" />
+                  <p className="text-sm text-muted-foreground">
                     No hay conversaciones
-                  </div>
-                ) : (
-                  conversations.map((conv) => (
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Crea una nueva para comenzar
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  {conversations.map((conv) => (
                     <div
                       key={conv._id}
-                      className={`group flex items-center gap-2 p-3 rounded-lg cursor-pointer transition-colors ${
+                      className={`group relative flex items-start gap-2 p-3 rounded-lg cursor-pointer transition-all ${
                         currentConversation?._id === conv._id
-                          ? "bg-primary/10 border border-primary/20"
-                          : "hover:bg-accent"
+                          ? "bg-primary/10 border border-primary/20 shadow-sm"
+                          : "hover:bg-accent/50"
                       }`}
                       onClick={() => loadConversation(conv._id)}
                     >
-                      <MessageSquare className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
+                      <MessageSquare className="h-4 w-4 flex-shrink-0 text-muted-foreground mt-0.5" />
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate">{conv.title}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {conv.messages.length} mensajes
+                        <p className="text-sm font-medium line-clamp-2 leading-tight">
+                          {conv.title}
+                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {conv.messages.length} mensaje{conv.messages.length !== 1 ? 's' : ''}
                         </p>
                       </div>
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-8 w-8 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="h-7 w-7 p-0 absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-destructive/10"
                         onClick={(e) => {
                           e.stopPropagation()
                           setConversationToDelete(conv._id)
                         }}
                       >
-                        <Trash2 className="h-4 w-4 text-destructive" />
+                        <Trash2 className="h-3.5 w-3.5 text-destructive" />
                       </Button>
                     </div>
-                  ))
-                )}
-              </div>
+                  ))}
+                </div>
+              )}
             </ScrollArea>
           </>
         )}
@@ -445,7 +478,7 @@ export default function AIChatPage() {
                   variant="ghost"
                   size="sm"
                   onClick={() => setShowSidebar(!showSidebar)}
-                  className="lg:hidden"
+                  title={showSidebar ? "Ocultar conversaciones" : "Mostrar conversaciones"}
                 >
                   <MessageSquare className="h-5 w-5" />
                 </Button>
