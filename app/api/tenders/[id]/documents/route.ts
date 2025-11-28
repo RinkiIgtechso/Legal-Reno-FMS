@@ -44,7 +44,7 @@ export async function GET(
   }
 }
 
-// POST - Subir un nuevo documento
+// POST - Subir un nuevo documento y extraer campos faltantes
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -109,10 +109,52 @@ export async function POST(
       )
     }
 
+    // Si es un PDF, intentar extraer campos faltantes
+    let extractedData = null
+    let fieldsUpdated = 0
+    
+    if (file.type === "application/pdf") {
+      try {
+        console.log("📄 Detectado PDF, intentando extraer campos faltantes...")
+        
+        // Obtener la licitación actual
+        const currentTender = await tenders.findOne({ _id: new ObjectId(id) })
+        
+        if (currentTender) {
+          // Crear FormData para enviar al endpoint de extracción
+          const extractFormData = new FormData()
+          extractFormData.append("file", file)
+          extractFormData.append("tenderId", id)
+          
+          // Llamar al endpoint de extracción
+          const extractResponse = await fetch(`${request.url.split('/api')[0]}/api/tenders/extract-missing`, {
+            method: "POST",
+            body: extractFormData,
+          })
+          
+          if (extractResponse.ok) {
+            const extractResult = await extractResponse.json()
+            
+            if (extractResult.success && extractResult.fieldsUpdated > 0) {
+              extractedData = extractResult.data
+              fieldsUpdated = extractResult.fieldsUpdated
+              
+              console.log(`✅ Campos actualizados: ${fieldsUpdated}`)
+            }
+          }
+        }
+      } catch (extractError) {
+        console.error("⚠️ Error al extraer campos (no crítico):", extractError)
+        // No fallar la subida del documento si la extracción falla
+      }
+    }
+
     return NextResponse.json({
       success: true,
       document,
       message: "Documento subido exitosamente",
+      extractedData,
+      fieldsUpdated,
     })
   } catch (error: any) {
     console.error("Error uploading document:", error)

@@ -25,6 +25,15 @@ Bienvenido a la documentación completa del sistema LegalReno - Plataforma de ge
 - [**EQUIPO-LICITACIONES-IMPLEMENTADO.md**](features/EQUIPO-LICITACIONES-IMPLEMENTADO.md) - Equipos de trabajo
 - [**EQUIPO-LICITACIONES-CAMBIOS.md**](features/EQUIPO-LICITACIONES-CAMBIOS.md) - Cambios en equipos
 - [**MODAL-ELIMINAR-MIEMBRO-IMPLEMENTADO.md**](features/MODAL-ELIMINAR-MIEMBRO-IMPLEMENTADO.md) - Eliminar miembros
+- [**LICITACIONES-VISUALIZACION-COMPLETA.md**](features/LICITACIONES-VISUALIZACION-COMPLETA.md) - Visualización completa de detalles
+- [**LICITACIONES-CAMPOS-EXTRAIDOS.md**](features/LICITACIONES-CAMPOS-EXTRAIDOS.md) - Lista de 25 campos extraídos con IA
+- [**LICITACIONES-CAMPOS-AMPLIADOS.md**](features/LICITACIONES-CAMPOS-AMPLIADOS.md) - ⭐ Ampliación a 45+ campos
+- [**FORMULARIO-LICITACIONES-AMPLIADO.md**](features/FORMULARIO-LICITACIONES-AMPLIADO.md) - ⭐ Formulario con 6 pestañas
+- [**EXTRACCION-INCREMENTAL-DOCUMENTOS.md**](features/EXTRACCION-INCREMENTAL-DOCUMENTOS.md) - ⭐ Extracción automática al subir documentos
+- [**DETALLES-COMPLETOS-CON-PESTANAS.md**](features/DETALLES-COMPLETOS-CON-PESTANAS.md) - ⭐ **NUEVO:** Layout con pestañas consistente
+- [**LICITACIONES-DETALLES-COMPLETOS-ACTUALIZADO.md**](features/LICITACIONES-DETALLES-COMPLETOS-ACTUALIZADO.md) - Actualización de detalles completos
+- [**RESUMEN-CAMPOS-LICITACIONES.md**](features/RESUMEN-CAMPOS-LICITACIONES.md) - Resumen de implementación
+- [**EJEMPLO-VISUALIZACION-LICITACION.md**](features/EJEMPLO-VISUALIZACION-LICITACION.md) - Ejemplo visual de datos
 - [**LICITACIONES-PENDIENTE.md**](features/LICITACIONES-PENDIENTE.md) - Funcionalidades pendientes
 
 ### 📄 Módulo de Contratos
@@ -32,6 +41,9 @@ Bienvenido a la documentación completa del sistema LegalReno - Plataforma de ge
 - [**DOCUMENTOS-GUARDADO.md**](features/DOCUMENTOS-GUARDADO.md) - Guardado de documentos
 
 ### 🔍 OCR y Extracción de Datos
+- [**GOOGLE-CLOUD-VISION-SETUP.md**](setup/GOOGLE-CLOUD-VISION-SETUP.md) - ⭐ Configuración de Google Cloud Vision API
+- [**OCR-GOOGLE-VISION.md**](features/OCR-GOOGLE-VISION.md) - ⭐ Implementación de OCR con Google Vision
+- [**LICITACIONES-EXTRACCION-MEJORADA.md**](features/LICITACIONES-EXTRACCION-MEJORADA.md) - ⭐ Extracción mejorada con IA
 - [**OCR-IMPLEMENTADO-COMPLETO.md**](features/OCR-IMPLEMENTADO-COMPLETO.md) - Sistema OCR completo
 - [**SISTEMA-OCR-LICITACIONES.md**](features/SISTEMA-OCR-LICITACIONES.md) - OCR para licitaciones
 - [**EXTRACCION-PROGRESIVA-LICITACIONES.md**](features/EXTRACCION-PROGRESIVA-LICITACIONES.md) - Extracción progresiva
@@ -132,5 +144,5 @@ Para preguntas o problemas:
 
 ---
 
-**Última actualización**: 27 de noviembre de 2025
+**Última actualización**: 28 de noviembre de 2025
 **Versión del proyecto**: 1.0

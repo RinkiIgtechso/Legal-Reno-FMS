@@ -34,7 +34,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { TenderDetailsEnhanced } from "@/components/tenders/tender-details-enhanced"
+import { TenderFormReadonly } from "@/components/tenders/tender-form-readonly"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -186,12 +186,20 @@ export default function TenderDetailsPage() {
       const data = await response.json()
 
       if (data.success) {
+        // Mensaje base
+        let description = "Documento subido correctamente"
+        
+        // Si se extrajeron campos adicionales
+        if (data.fieldsUpdated && data.fieldsUpdated > 0) {
+          description = `Documento subido y ${data.fieldsUpdated} campo(s) actualizado(s) automáticamente con IA`
+        }
+        
         toast({
           title: "Éxito",
-          description: "Documento subido correctamente",
+          description,
         })
         setIsUploadDialogOpen(false)
-        fetchTender() // Recargar datos
+        fetchTender() // Recargar datos para mostrar campos actualizados
       } else {
         toast({
           title: "Error",
@@ -625,7 +633,7 @@ ${tender.requirements?.map(r => `- ${r}`).join("\n") || "No especificados"}
         </TabsContent>
 
         <TabsContent value="details">
-          <TenderDetailsEnhanced tender={tender} />
+          <TenderFormReadonly tender={tender} />
         </TabsContent>
 
         <TabsContent value="documents">

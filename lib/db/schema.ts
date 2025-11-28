@@ -71,30 +71,62 @@ export interface Tender {
   tenderType?: "publica" | "invitacion_restringida" | "adjudicacion_directa" | "otro"
   tenderObject?: string // Descripción detallada del objeto de la licitación
   
-  // Fechas clave
+  // Cronograma - Fechas clave
   publicationDate?: Date
   clarificationMeetingDate?: Date
   proposalSubmissionDate?: Date
   awardDate?: Date
+  contractSigningDate?: Date // Fecha de firma de contratos
   
-  // Requisitos y criterios
-  participationRequirements?: string[]
+  // Especificaciones Técnicas
+  technicalSpecifications?: string[] // Características técnicas
+  specializedEquipment?: string[] // Equipo especializado requerido
+  technicalRequirements?: string[] // Requisitos técnicos generales
+  
+  // Condiciones
+  duration?: string // Duración del contrato
+  volume?: string // Volumen de productos/servicios
+  maintenance?: string // Condiciones de mantenimiento
+  repositioningPolicies?: string // Políticas de reposición
+  deliveryDeadline?: string // Plazos de entrega
+  executionDeadline?: string // Plazo de ejecución
+  
+  // Requisitos
+  requiredDocumentation?: string[] // Documentación requerida
+  previousExperience?: string // Experiencia previa requerida
+  requestedGuarantees?: string[] // Garantías solicitadas
+  participationRequirements?: string[] // Requisitos de participación
+  legalRequirements?: string[] // Requisitos legales
+  financialRequirements?: string[] // Requisitos financieros
+  guaranteeAmount?: number // Monto de garantía
+  guaranteeType?: string // Tipo de garantía
+  
+  // Evaluación
+  technicalCriteria?: string[] // Criterios técnicos
+  economicCriteria?: string[] // Criterios económicos
+  criteriaWeighting?: {
+    criterion: string
+    weight: number
+    description?: string
+  }[] // Ponderación de criterios
   evaluationCriteria?: {
     criterion: string
     weight?: number
     description?: string
-  }[]
+  }[] // Criterios de evaluación generales
   
-  // Plazos
-  executionDeadline?: string // Ej: "90 días", "6 meses"
-  deliveryDeadline?: string
+  // Precio y Costos
+  basePrice?: number // Precio base
+  costBreakdown?: {
+    concept: string
+    amount: number
+    description?: string
+  }[] // Desglose de costos
+  paymentConditions?: string // Condiciones de pago
   
-  // Información adicional extraída
-  technicalRequirements?: string[]
-  legalRequirements?: string[]
-  financialRequirements?: string[]
-  guaranteeAmount?: number
-  guaranteeType?: string
+  // Normativas y Obligaciones
+  regulationsToComply?: string[] // Normativas a cumplir
+  insuranceObligations?: string[] // Obligaciones de seguros
   
   requirements?: string[]
   documents?: {
@@ -113,6 +145,22 @@ export interface Tender {
     addedAt: Date
     addedBy: string
   }[]
+  
+  // Estados de procesamiento
+  processingStatus?: "pending" | "processing" | "processed" | "error"
+  processingProgress?: number // 0-100
+  lastProcessedAt?: Date
+  processingError?: string
+  
+  // Metadata de extracción
+  extractionMetadata?: {
+    totalFields: number
+    filledFields: number
+    completenessPercentage: number
+    lastExtractionAt: Date
+    documentsProcessed: string[]
+  }
+  
   createdAt: Date
   updatedAt: Date
 }

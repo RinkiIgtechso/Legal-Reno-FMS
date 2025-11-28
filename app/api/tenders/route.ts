@@ -74,7 +74,7 @@ export async function POST(request: Request) {
     const body = await request.json()
     const tenders = await getCollection<Tender>("tenders")
 
-    const newTender: Tender = {
+    const newTender: Partial<Tender> = {
       userId: (session.user as any).id,
       title: body.title,
       entity: body.entity,
@@ -85,6 +85,59 @@ export async function POST(request: Request) {
       deadline: new Date(body.deadline),
       status: body.status || "open",
       requirements: body.requirements || [],
+      
+      // Campos adicionales
+      tenderType: body.tenderType,
+      tenderObject: body.tenderObject,
+      
+      // Cronograma
+      publicationDate: body.publicationDate ? new Date(body.publicationDate) : undefined,
+      clarificationMeetingDate: body.clarificationMeetingDate ? new Date(body.clarificationMeetingDate) : undefined,
+      proposalSubmissionDate: body.proposalSubmissionDate ? new Date(body.proposalSubmissionDate) : undefined,
+      awardDate: body.awardDate ? new Date(body.awardDate) : undefined,
+      contractSigningDate: body.contractSigningDate ? new Date(body.contractSigningDate) : undefined,
+      
+      // Especificaciones Técnicas
+      technicalSpecifications: body.technicalSpecifications,
+      specializedEquipment: body.specializedEquipment,
+      technicalRequirements: body.technicalRequirements,
+      
+      // Condiciones
+      duration: body.duration,
+      volume: body.volume,
+      maintenance: body.maintenance,
+      repositioningPolicies: body.repositioningPolicies,
+      deliveryDeadline: body.deliveryDeadline,
+      executionDeadline: body.executionDeadline,
+      
+      // Requisitos
+      requiredDocumentation: body.requiredDocumentation,
+      previousExperience: body.previousExperience,
+      requestedGuarantees: body.requestedGuarantees,
+      participationRequirements: body.participationRequirements,
+      legalRequirements: body.legalRequirements,
+      financialRequirements: body.financialRequirements,
+      guaranteeAmount: body.guaranteeAmount,
+      guaranteeType: body.guaranteeType,
+      
+      // Evaluación
+      technicalCriteria: body.technicalCriteria,
+      economicCriteria: body.economicCriteria,
+      criteriaWeighting: body.criteriaWeighting,
+      evaluationCriteria: body.evaluationCriteria,
+      
+      // Precio y Costos
+      basePrice: body.basePrice,
+      costBreakdown: body.costBreakdown,
+      paymentConditions: body.paymentConditions,
+      
+      // Normativas
+      regulationsToComply: body.regulationsToComply,
+      insuranceObligations: body.insuranceObligations,
+      
+      // Documentos
+      documents: body.documents,
+      
       createdAt: new Date(),
       updatedAt: new Date(),
     }

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Plus, Search, Filter, Eye, Calendar, DollarSign, Building2, TrendingUp, Loader2 } from "lucide-react"
+import { Plus, Search, Filter, Eye, Calendar, DollarSign, Building2, TrendingUp, Loader2, Edit, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { useToast } from "@/hooks/use-toast"
@@ -72,6 +72,38 @@ export default function TendersPage() {
       })
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("¿Estás seguro de eliminar esta licitación?")) return
+
+    try {
+      const response = await fetch(`/api/tenders/${id}`, {
+        method: "DELETE",
+      })
+
+      const data = await response.json()
+
+      if (data.success) {
+        toast({
+          title: "Éxito",
+          description: "Licitación eliminada correctamente",
+        })
+        fetchTenders()
+      } else {
+        toast({
+          title: "Error",
+          description: data.error || "Error al eliminar licitación",
+          variant: "destructive",
+        })
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Error al conectar con el servidor",
+        variant: "destructive",
+      })
     }
   }
 
@@ -256,10 +288,22 @@ export default function TendersPage() {
                   <div className="ml-4 flex items-center gap-2">
                     <Link href={`/tenders/${tender._id}`}>
                       <Button size="sm" variant="outline">
-                        <Eye className="h-4 w-4 mr-1" />
-                        {t("viewDetails")}
+                        <Eye className="h-4 w-4" />
                       </Button>
                     </Link>
+                    <Link href={`/tenders/${tender._id}/edit`}>
+                      <Button size="sm" variant="outline">
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                    </Link>
+                    <Button 
+                      size="sm" 
+                      variant="outline"
+                      className="text-destructive hover:text-destructive"
+                      onClick={() => handleDelete(tender._id)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </div>
                 </div>
               ))}

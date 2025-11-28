@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server"
 import { writeFile } from "fs/promises"
 import { join } from "path"
-import { createWorker } from "tesseract.js"
 
 // Tipos para el sistema de extracción progresiva
 interface ContractData {
@@ -67,45 +66,113 @@ export async function POST(request: Request) {
       // Continuar aunque falle el guardado
     }
 
-    // Extraer texto del PDF - intentar primero con pdf-parse
+    // Extraer texto del PDF con Google Vision API
     let pdfText = ""
-    let usedOCR = false
+    const usedOCR = true
     
+    const apiKey = process.env.GOOGLE_VISION_API_KEY
+    
+    if (!apiKey) {
+      return NextResponse.json(
+        { 
+          error: "Google Vision API Key no configurada. Configure GOOGLE_VISION_API_KEY en .env",
+          success: false 
+        },
+        { status: 500 }
+      )
+    }
+
     try {
-      const pdfParse = await import("pdf-parse")
-      // @ts-ignore - pdf-parse tiene problemas con tipos en ESM
-      const pdfData = await pdfParse(buffer)
-      pdfText = pdfData.text
+      console.log(`🔍 Extrayendo texto con Google Vision API...`)
+      console.log(`📄 Tamaño del PDF: ${(buffer.length / 1024).toFixed(2)} KB`)
       
-      console.log(`📄 PDF-Parse: ${pdfText.length} caracteres extraídos`)
-      console.log(`📄 Páginas en PDF: ${pdfData.numpages}`)
+      // Convertir PDF a base64
+      const base64Pdf = buffer.toString("base64")
       
-      // Si el texto extraído es muy corto, probablemente sea un escaneo
-      if (pdfText.trim().length < 100) {
-        console.log("⚠️ PDF parece ser un escaneo (< 100 chars), usando OCR...")
-        usedOCR = true
-        try {
-          pdfText = await extractTextWithOCR(buffer)
-          console.log(`✅ OCR completado: ${pdfText.length} caracteres extraídos`)
-        } catch (ocrError) {
-          console.error("❌ Error con OCR:", ocrError)
-          if (pdfText.trim().length === 0) {
-            pdfText = `Documento: ${file.name}`
+      // Usar el endpoint correcto para PDFs
+      const response = await fetch(
+        `https://vision.googleapis.com/v1/files:annotate?key=${apiKey}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            requests: [
+              {
+                inputConfig: {
+                  mimeType: "application/pdf",
+                  content: base64Pdf,
+                },
+                features: [
+                  {
+                    type: "DOCUMENT_TEXT_DETECTION",
+                  },
+                ],
+              },
+            ],
+          }),
+        }
+      )
+
+      console.log(`📊 Status: ${response.status} ${response.statusText}`)
+
+      if (!response.ok) {
+        const errorText = await response.text()
+        console.error(`❌ Error de API:`, errorText)
+        throw new Error(`Google Vision API error: ${response.status} - ${errorText}`)
+      }
+
+      const result = await response.json()
+      
+      console.log(`✅ Respuesta recibida`)
+      
+      // Verificar si hay errores en la respuesta
+      if (result.responses?.[0]?.error) {
+        const error = result.responses[0].error
+        console.error(`❌ Error en la respuesta:`, error)
+        throw new Error(`Google Vision API error: ${error.message || JSON.stringify(error)}`)
+      }
+
+      // Extraer texto - manejar dos casos posibles
+      let fullText = ""
+      
+      // Caso 1: responses[0].responses => array por página (PDFs multipágina)
+      if (result.responses?.[0]?.responses && Array.isArray(result.responses[0].responses)) {
+        for (const pageResp of result.responses[0].responses) {
+          const pageText = 
+            pageResp?.fullTextAnnotation?.text ||
+            pageResp?.textAnnotations?.[0]?.description ||
+            ""
+          if (pageText) {
+            fullText += pageText + "\n"
           }
         }
-      } else {
-        console.log(`✅ Texto suficiente extraído con pdf-parse, no se requiere OCR`)
       }
-    } catch (pdfError) {
-      console.error("❌ Error parsing PDF, intentando con OCR:", pdfError)
-      usedOCR = true
-      try {
-        pdfText = await extractTextWithOCR(buffer)
-        console.log(`✅ OCR completado: ${pdfText.length} caracteres extraídos`)
-      } catch (ocrError) {
-        console.error("❌ Error con OCR:", ocrError)
-        pdfText = `Documento: ${file.name}`
+      // Caso 2: responses[0] directamente (respuesta simple)
+      else if (result.responses?.[0]) {
+        fullText = 
+          result.responses[0]?.fullTextAnnotation?.text ||
+          result.responses[0]?.textAnnotations?.[0]?.description ||
+          ""
       }
+      
+      pdfText = fullText.trim()
+      
+      console.log(`✅ Texto extraído: ${pdfText.length} caracteres`)
+      
+      if (pdfText.length === 0) {
+        throw new Error("No se pudo extraer texto del PDF")
+      }
+    } catch (error) {
+      console.error("Error extrayendo texto del PDF:", error)
+      return NextResponse.json(
+        { 
+          error: `Error al extraer texto: ${error instanceof Error ? error.message : 'Error desconocido'}`,
+          success: false 
+        },
+        { status: 500 }
+      )
     }
 
     if (!pdfText || pdfText.trim().length === 0) {
@@ -424,98 +491,3 @@ function applyDefaults(data: ContractData): void {
   if (!data.clauses) data.clauses = []
 }
 
-async function extractTextWithOCR(pdfBuffer: Buffer): Promise<string> {
-  const fs = await import("fs/promises")
-  const path = await import("path")
-  // @ts-ignore - pdf-poppler no tiene tipos
-  const { convert } = await import("pdf-poppler")
-  
-  // Crear directorio temporal si no existe
-  const tempDir = path.join(process.cwd(), "temp")
-  try {
-    await fs.mkdir(tempDir, { recursive: true })
-  } catch (e) {
-    // Directorio ya existe
-  }
-
-  // Guardar PDF temporalmente
-  const tempPdfPath = path.join(tempDir, `pdf-${Date.now()}.pdf`)
-  await fs.writeFile(tempPdfPath, pdfBuffer)
-
-  try {
-    console.log("Convirtiendo PDF a imágenes...")
-    
-    // Opciones para pdf-poppler
-    const opts = {
-      format: "png",
-      out_dir: tempDir,
-      out_prefix: `page-${Date.now()}`,
-      page: null, // Convertir todas las páginas (limitaremos después)
-    }
-
-    // Convertir PDF a imágenes
-    const res = await convert(tempPdfPath, opts)
-    console.log("✅ PDF convertido a imágenes")
-
-    // Crear worker de Tesseract
-    const worker = await createWorker("spa", 1, {
-      logger: (m) => {
-        if (m.status === "recognizing text") {
-          console.log(`🔍 OCR Progress: ${Math.round(m.progress * 100)}%`)
-        }
-      },
-    })
-
-    let fullText = ""
-    
-    // Leer las imágenes generadas (aumentado a 10 páginas para mejor extracción)
-    const files = await fs.readdir(tempDir)
-    const imageFiles = files
-      .filter(f => f.startsWith(opts.out_prefix) && f.endsWith(".png"))
-      .sort()
-      .slice(0, 10) // Máximo 10 páginas
-
-    console.log(`📄 Total de imágenes encontradas: ${files.filter(f => f.endsWith(".png")).length}`)
-    console.log(`📄 Imágenes con el prefijo correcto: ${files.filter(f => f.startsWith(opts.out_prefix) && f.endsWith(".png")).length}`)
-    console.log(`📄 Procesando ${imageFiles.length} páginas con OCR (límite: 10)...`)
-    
-    if (imageFiles.length === 0) {
-      console.error(`❌ No se encontraron imágenes con el prefijo: ${opts.out_prefix}`)
-      console.log(`📋 Archivos en temp:`, files.slice(0, 20))
-    }
-
-    for (let i = 0; i < imageFiles.length; i++) {
-      const imageFile = imageFiles[i]
-      try {
-        const imagePath = path.join(tempDir, imageFile)
-        console.log(`📄 Procesando página ${i + 1}/${imageFiles.length}: ${imageFile}...`)
-        
-        const { data: { text } } = await worker.recognize(imagePath)
-        fullText += text + "\n\n"
-        
-        console.log(`✅ Página ${i + 1} procesada: ${text.length} caracteres extraídos`)
-        
-        // Eliminar imagen después de procesarla
-        await fs.unlink(imagePath).catch(() => {})
-      } catch (pageError) {
-        console.error(`❌ Error procesando ${imageFile}:`, pageError)
-      }
-    }
-
-    await worker.terminate()
-
-    // Limpiar archivo PDF temporal
-    await fs.unlink(tempPdfPath).catch(() => {})
-
-    if (fullText.trim().length === 0) {
-      throw new Error("No se pudo extraer texto del PDF")
-    }
-
-    return fullText
-  } catch (ocrError) {
-    // Limpiar en caso de error
-    await fs.unlink(tempPdfPath).catch(() => {})
-    console.error("Error en OCR:", ocrError)
-    throw new Error(`Error en OCR: ${ocrError instanceof Error ? ocrError.message : "Error desconocido"}`)
-  }
-}
