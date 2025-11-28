@@ -148,8 +148,8 @@ export default function NewKnowledgeArticlePage() {
   }
 
   return (
-    <div className="p-6">
-      <Button variant="ghost" className="mb-6" onClick={() => router.push("/knowledge")}>
+    <div className="space-y-6">
+      <Button variant="ghost" onClick={() => router.push("/knowledge")}>
         <ArrowLeft className="mr-2 h-4 w-4" />
         Volver a Base de Conocimiento
       </Button>

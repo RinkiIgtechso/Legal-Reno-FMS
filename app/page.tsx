@@ -80,8 +80,8 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="p-6">
-      <div className="mb-6">
+    <div className="space-y-6">
+      <div>
         <h1 className="text-3xl font-bold text-foreground">{t("dashboard")}</h1>
         <p className="text-muted-foreground mt-1">{t("welcome")} a LegalHub</p>
       </div>

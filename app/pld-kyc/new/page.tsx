@@ -196,8 +196,8 @@ export default function NewKycClientPage() {
   }
 
   return (
-    <div className="p-6">
-      <div className="mb-6 flex items-center gap-4">
+    <div className="space-y-6">
+      <div className="flex items-center gap-4">
         <Link href="/pld-kyc">
           <Button variant="ghost" size="icon">
             <ArrowLeft className="h-5 w-5" />

@@ -159,8 +159,8 @@ export default function NewTenderPage() {
   }
 
   return (
-    <div className="p-6">
-      <div className="mb-6">
+    <div className="space-y-6">
+      <div>
         <Link href="/tenders">
           <Button variant="ghost" className="gap-2 mb-4">
             <ArrowLeft className="h-4 w-4" />
@@ -171,7 +171,7 @@ export default function NewTenderPage() {
         <p className="text-muted-foreground mt-1">Complete la información para crear una nueva licitación</p>
       </div>
 
-      <Card className="mb-6 border-2 border-dashed">
+      <Card className="border-2 border-dashed">
         <CardContent className="pt-6">
           <div className="flex flex-col items-center justify-center gap-4 py-8">
             {extracting ? (

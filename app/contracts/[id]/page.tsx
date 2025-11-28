@@ -175,8 +175,8 @@ export default function ContractDetailPage() {
   const hasAlert = daysUntilExpiry < 90 && daysUntilExpiry > 0
 
   return (
-    <div className="p-6">
-      <div className="flex items-center justify-between mb-6">
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
         <Link href="/contracts">
           <Button variant="ghost" className="gap-2">
             <ArrowLeft className="h-4 w-4" />

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { createWorker } from "tesseract.js"
 
-// Tipos para el sistema de extracción progresiva
+// Tipos para el sistema de extracción progresiva mejorado
 interface TenderData {
   name: string | null
   entity: string | null
@@ -13,6 +13,22 @@ interface TenderData {
   deliveryDate: string | null
   priority: string | null
   requirements: string
+  
+  // Nuevos campos mejorados
+  tenderType: string | null // Tipo de licitación
+  tenderObject: string | null // Objeto detallado
+  publicationDate: string | null // Fecha de publicación
+  clarificationMeetingDate: string | null // Junta de aclaraciones
+  proposalSubmissionDate: string | null // Presentación de propuestas
+  awardDate: string | null // Fecha de fallo
+  participationRequirements: string[] // Requisitos de participación
+  evaluationCriteria: string[] // Criterios de evaluación
+  executionDeadline: string | null // Plazo de ejecución
+  technicalRequirements: string[] // Requisitos técnicos
+  legalRequirements: string[] // Requisitos legales
+  financialRequirements: string[] // Requisitos financieros
+  guaranteeAmount: number | null // Monto de garantía
+  guaranteeType: string | null // Tipo de garantía
 }
 
 interface ExtractionResult {
@@ -163,7 +179,7 @@ async function extractDataProgressively(fullText: string, pdfBuffer: Buffer): Pr
   const { generateText } = await import("ai")
   const { openai } = await import("@ai-sdk/openai")
 
-  // Inicializar datos acumulados
+  // Inicializar datos acumulados con campos mejorados
   const accumulatedData: TenderData = {
     name: null,
     entity: null,
@@ -175,6 +191,22 @@ async function extractDataProgressively(fullText: string, pdfBuffer: Buffer): Pr
     deliveryDate: null,
     priority: null,
     requirements: "",
+    
+    // Nuevos campos
+    tenderType: null,
+    tenderObject: null,
+    publicationDate: null,
+    clarificationMeetingDate: null,
+    proposalSubmissionDate: null,
+    awardDate: null,
+    participationRequirements: [],
+    evaluationCriteria: [],
+    executionDeadline: null,
+    technicalRequirements: [],
+    legalRequirements: [],
+    financialRequirements: [],
+    guaranteeAmount: null,
+    guaranteeType: null,
   }
 
   // Dividir el texto en páginas (aproximadamente 2000 caracteres por página)
@@ -337,16 +369,39 @@ async function extractDataProgressively(fullText: string, pdfBuffer: Buffer): Pr
   }
 }
 
-// Determinar qué campos faltan por extraer
+// Determinar qué campos faltan por extraer (priorizar campos más importantes)
 function getMissingFields(data: TenderData): string[] {
   const missing: string[] = []
   
+  // Campos básicos (prioridad alta)
   if (!data.name) missing.push("name")
   if (!data.entity) missing.push("entity")
+  if (!data.tenderType) missing.push("tenderType")
+  if (!data.tenderObject) missing.push("tenderObject")
+  if (data.estimatedValue === null) missing.push("estimatedValue")
+  
+  // Fechas clave (prioridad alta)
+  if (!data.publicationDate) missing.push("publicationDate")
+  if (!data.proposalSubmissionDate) missing.push("proposalSubmissionDate")
+  if (!data.deadline) missing.push("deadline")
+  if (!data.awardDate) missing.push("awardDate")
+  if (!data.clarificationMeetingDate) missing.push("clarificationMeetingDate")
+  
+  // Requisitos (prioridad media)
+  if (!data.participationRequirements || data.participationRequirements.length === 0) missing.push("participationRequirements")
+  if (!data.evaluationCriteria || data.evaluationCriteria.length === 0) missing.push("evaluationCriteria")
+  if (!data.technicalRequirements || data.technicalRequirements.length === 0) missing.push("technicalRequirements")
+  if (!data.legalRequirements || data.legalRequirements.length === 0) missing.push("legalRequirements")
+  if (!data.financialRequirements || data.financialRequirements.length === 0) missing.push("financialRequirements")
+  
+  // Plazos y garantías (prioridad media)
+  if (!data.executionDeadline) missing.push("executionDeadline")
+  if (data.guaranteeAmount === null) missing.push("guaranteeAmount")
+  if (!data.guaranteeType) missing.push("guaranteeType")
+  
+  // Campos adicionales (prioridad baja)
   if (!data.category) missing.push("category")
   if (!data.description) missing.push("description")
-  if (data.estimatedValue === null) missing.push("estimatedValue")
-  if (!data.deadline) missing.push("deadline")
   if (!data.deliveryDate) missing.push("deliveryDate")
   if (!data.priority) missing.push("priority")
   if (!data.requirements || data.requirements.trim().length === 0) missing.push("requirements")
@@ -357,16 +412,40 @@ function getMissingFields(data: TenderData): string[] {
 // Crear prompt dinámico solo para campos faltantes
 function createDynamicPrompt(pageText: string, missingFields: string[], currentData: TenderData): string {
   const fieldDescriptions: Record<string, string> = {
-    name: '"name": "título oficial completo de la licitación. Buscar: \'objeto de la licitación\', \'título\', \'nombre de la licitación\', \'denominación del proyecto\'. Extraer el texto exacto que describa el objeto principal."',
-    entity: '"entity": "nombre completo de la entidad convocante. Buscar: \'convoca\', \'convocante\', \'entidad\', \'institución\', \'dependencia\', \'organismo\'. Extraer el nombre más completo mencionado."',
-    category: '"category": "categoría del proyecto. Valores permitidos: infrastructure, services, technology, consulting, supplies. Seleccionar según el tipo de licitación."',
-    description: '"description": "descripción detallada del objeto de la licitación. Extraer el texto principal que explique alcance, actividades y propósito del proyecto."',
-    estimatedValue: '"estimatedValue": "valor estimado del contrato. EXTRAER SOLO el número (sin moneda, sin símbolos, sin comas)."',
-    deadline: '"deadline": "fecha límite de presentación en formato YYYY-MM-DD. Buscar: \'fecha límite\', \'cierre\', \'recepción de propuestas\', \'entrega de ofertas\'."',
-    deliveryDate: '"deliveryDate": "fecha estimada de entrega o ejecución del proyecto en formato YYYY-MM-DD. Buscar: \'plazo\', \'fecha de entrega\', \'inicio\', \'finalización\'."',
-    priority: '"priority": "high, medium o low. Determinar según urgencia (fecha cercana) y monto (valores altos = mayor prioridad)."',
-    requirements: '"requirements": "requisitos encontrados, uno por línea. Buscar: \'requisitos\', \'documentación requerida\', \'criterios de participación\', \'condiciones\'."',
-
+    // Campos básicos
+    name: '"name": "título oficial completo de la licitación"',
+    entity: '"entity": "nombre completo de la entidad convocante"',
+    category: '"category": "infrastructure, services, technology, consulting o supplies"',
+    description: '"description": "descripción detallada del objeto"',
+    estimatedValue: '"estimatedValue": número sin símbolos ni comas',
+    
+    // Tipo de licitación
+    tenderType: '"tenderType": "publica, invitacion_restringida, adjudicacion_directa u otro. Buscar: \'tipo de procedimiento\', \'modalidad\', \'carácter de la licitación\'"',
+    tenderObject: '"tenderObject": "descripción completa y detallada del objeto de la licitación, incluyendo bienes, servicios u obras requeridos"',
+    
+    // Fechas clave
+    publicationDate: '"publicationDate": "fecha de publicación en formato YYYY-MM-DD. Buscar: \'fecha de publicación\', \'publicado el\'"',
+    clarificationMeetingDate: '"clarificationMeetingDate": "fecha de junta de aclaraciones en formato YYYY-MM-DD. Buscar: \'junta de aclaraciones\', \'visita al sitio\'"',
+    proposalSubmissionDate: '"proposalSubmissionDate": "fecha de presentación de propuestas en formato YYYY-MM-DD. Buscar: \'presentación de propuestas\', \'entrega de ofertas\'"',
+    deadline: '"deadline": "fecha límite final en formato YYYY-MM-DD"',
+    awardDate: '"awardDate": "fecha de fallo o adjudicación en formato YYYY-MM-DD. Buscar: \'fecha de fallo\', \'adjudicación\'"',
+    deliveryDate: '"deliveryDate": "fecha de entrega en formato YYYY-MM-DD"',
+    
+    // Requisitos
+    participationRequirements: '"participationRequirements": array de strings con requisitos de participación. Buscar: \'requisitos de participación\', \'pueden participar\', \'elegibilidad\'"',
+    evaluationCriteria: '"evaluationCriteria": array de strings con criterios de evaluación. Buscar: \'criterios de evaluación\', \'ponderación\', \'puntos\'"',
+    technicalRequirements: '"technicalRequirements": array de strings con requisitos técnicos. Buscar: \'especificaciones técnicas\', \'requisitos técnicos\'"',
+    legalRequirements: '"legalRequirements": array de strings con requisitos legales. Buscar: \'requisitos legales\', \'documentación legal\'"',
+    financialRequirements: '"financialRequirements": array de strings con requisitos financieros. Buscar: \'requisitos financieros\', \'solvencia económica\'"',
+    
+    // Plazos y garantías
+    executionDeadline: '"executionDeadline": "plazo de ejecución como texto. Ej: \'90 días\', \'6 meses\'. Buscar: \'plazo de ejecución\', \'tiempo de entrega\'"',
+    guaranteeAmount: '"guaranteeAmount": número del monto de garantía sin símbolos',
+    guaranteeType: '"guaranteeType": "tipo de garantía requerida. Buscar: \'garantía de seriedad\', \'fianza\', \'póliza\'"',
+    
+    // Campos adicionales
+    priority: '"priority": "high, medium o low según urgencia y monto"',
+    requirements: '"requirements": "otros requisitos generales como texto"',
   }
 
   const fieldsToExtract = missingFields.map(f => fieldDescriptions[f]).join(",\n  ")
@@ -411,20 +490,41 @@ REGLAS:
 
 // Actualizar datos acumulados con nuevos datos encontrados
 function updateAccumulatedData(accumulated: TenderData, newData: any): void {
-  // Solo actualizar campos que estaban vacíos y ahora tienen valor
-  if (!accumulated.name && newData.name) accumulated.name = newData.name
-  if (!accumulated.entity && newData.entity) accumulated.entity = newData.entity
-  if (!accumulated.category && newData.category) accumulated.category = newData.category
-  if (!accumulated.description && newData.description) accumulated.description = newData.description
+  // Campos simples - solo actualizar si estaban vacíos
+  const simpleFields = ['name', 'entity', 'category', 'description', 'deadline', 'deliveryDate', 
+    'priority', 'tenderType', 'tenderObject', 'publicationDate', 'clarificationMeetingDate',
+    'proposalSubmissionDate', 'awardDate', 'executionDeadline', 'guaranteeType']
+  
+  simpleFields.forEach(field => {
+    if (!accumulated[field as keyof TenderData] && newData[field]) {
+      (accumulated as any)[field] = newData[field]
+    }
+  })
+  
+  // Campos numéricos
   if (accumulated.estimatedValue === null && newData.estimatedValue !== null) {
     accumulated.estimatedValue = newData.estimatedValue
   }
-  if (newData.currency && newData.currency !== "MXN") accumulated.currency = newData.currency
-  if (!accumulated.deadline && newData.deadline) accumulated.deadline = newData.deadline
-  if (!accumulated.deliveryDate && newData.deliveryDate) accumulated.deliveryDate = newData.deliveryDate
-  if (!accumulated.priority && newData.priority) accumulated.priority = newData.priority
+  if (accumulated.guaranteeAmount === null && newData.guaranteeAmount !== null) {
+    accumulated.guaranteeAmount = newData.guaranteeAmount
+  }
   
-  // Para requirements, acumular (no reemplazar)
+  // Currency
+  if (newData.currency && newData.currency !== "MXN") accumulated.currency = newData.currency
+  
+  // Arrays - acumular sin duplicados
+  const arrayFields = ['participationRequirements', 'evaluationCriteria', 'technicalRequirements',
+    'legalRequirements', 'financialRequirements']
+  
+  arrayFields.forEach(field => {
+    if (newData[field] && Array.isArray(newData[field]) && newData[field].length > 0) {
+      const current = (accumulated as any)[field] || []
+      const newItems = newData[field].filter((item: string) => !current.includes(item))
+      ;(accumulated as any)[field] = [...current, ...newItems]
+    }
+  })
+  
+  // Requirements - acumular como texto
   if (newData.requirements && newData.requirements.trim().length > 0) {
     if (accumulated.requirements) {
       accumulated.requirements += "\n" + newData.requirements
@@ -436,15 +536,38 @@ function updateAccumulatedData(accumulated: TenderData, newData: any): void {
 
 // Aplicar valores por defecto
 function applyDefaults(data: TenderData): void {
+  // Campos de texto
   if (!data.name) data.name = ""
   if (!data.entity) data.entity = ""
-  if (!data.category) data.category = null
   if (!data.description) data.description = ""
+  if (!data.requirements) data.requirements = ""
+  if (!data.tenderObject) data.tenderObject = data.description || ""
+  if (!data.executionDeadline) data.executionDeadline = null
+  if (!data.guaranteeType) data.guaranteeType = null
+  
+  // Campos con valores por defecto
+  if (!data.category) data.category = null
+  if (!data.priority) data.priority = "medium"
+  if (!data.tenderType) data.tenderType = null
+  
+  // Campos numéricos
   if (data.estimatedValue === null) data.estimatedValue = null
+  if (data.guaranteeAmount === null) data.guaranteeAmount = null
+  
+  // Fechas
   if (!data.deadline) data.deadline = null
   if (!data.deliveryDate) data.deliveryDate = null
-  if (!data.priority) data.priority = "medium"
-  if (!data.requirements) data.requirements = ""
+  if (!data.publicationDate) data.publicationDate = null
+  if (!data.clarificationMeetingDate) data.clarificationMeetingDate = null
+  if (!data.proposalSubmissionDate) data.proposalSubmissionDate = null
+  if (!data.awardDate) data.awardDate = null
+  
+  // Arrays
+  if (!data.participationRequirements) data.participationRequirements = []
+  if (!data.evaluationCriteria) data.evaluationCriteria = []
+  if (!data.technicalRequirements) data.technicalRequirements = []
+  if (!data.legalRequirements) data.legalRequirements = []
+  if (!data.financialRequirements) data.financialRequirements = []
 }
 
 async function extractTextWithOCR(pdfBuffer: Buffer): Promise<string> {

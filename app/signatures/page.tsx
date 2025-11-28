@@ -70,9 +70,8 @@ export default function SignaturesPage() {
   ]
 
   return (
-    <div className="p-6">
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">{t("digitalSignatures")}</h1>
             <p className="text-muted-foreground">{t("signatureRequests")}</p>

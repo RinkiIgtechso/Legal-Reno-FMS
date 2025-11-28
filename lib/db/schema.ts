@@ -66,6 +66,36 @@ export interface Tender {
   deadline: Date
   status: "open" | "in-progress" | "submitted" | "awarded" | "rejected"
   state?: string // Estado de México donde se publica la licitación (ej: "CDMX", "JAL", "NL")
+  
+  // Campos mejorados de extracción
+  tenderType?: "publica" | "invitacion_restringida" | "adjudicacion_directa" | "otro"
+  tenderObject?: string // Descripción detallada del objeto de la licitación
+  
+  // Fechas clave
+  publicationDate?: Date
+  clarificationMeetingDate?: Date
+  proposalSubmissionDate?: Date
+  awardDate?: Date
+  
+  // Requisitos y criterios
+  participationRequirements?: string[]
+  evaluationCriteria?: {
+    criterion: string
+    weight?: number
+    description?: string
+  }[]
+  
+  // Plazos
+  executionDeadline?: string // Ej: "90 días", "6 meses"
+  deliveryDeadline?: string
+  
+  // Información adicional extraída
+  technicalRequirements?: string[]
+  legalRequirements?: string[]
+  financialRequirements?: string[]
+  guaranteeAmount?: number
+  guaranteeType?: string
+  
   requirements?: string[]
   documents?: {
     name: string

@@ -34,6 +34,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import { TenderDetailsEnhanced } from "@/components/tenders/tender-details-enhanced"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -85,6 +86,27 @@ interface Tender {
   team?: TeamMember[]
   createdAt: string
   updatedAt: string
+  
+  // Nuevos campos mejorados
+  tenderType?: string
+  tenderObject?: string
+  publicationDate?: string
+  clarificationMeetingDate?: string
+  proposalSubmissionDate?: string
+  awardDate?: string
+  participationRequirements?: string[]
+  evaluationCriteria?: Array<{
+    criterion: string
+    weight?: number
+    description?: string
+  }>
+  executionDeadline?: string
+  deliveryDeadline?: string
+  technicalRequirements?: string[]
+  legalRequirements?: string[]
+  financialRequirements?: string[]
+  guaranteeAmount?: number
+  guaranteeType?: string
 }
 
 export default function TenderDetailsPage() {
@@ -478,8 +500,8 @@ ${tender.requirements?.map(r => `- ${r}`).join("\n") || "No especificados"}
   }
 
   return (
-    <div className="p-6">
-      <div className="mb-6">
+    <div className="space-y-6">
+      <div>
         <Link href="/tenders">
           <Button variant="ghost" className="mb-4 gap-2">
             <ArrowLeft className="h-4 w-4" />
@@ -535,6 +557,7 @@ ${tender.requirements?.map(r => `- ${r}`).join("\n") || "No especificados"}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList>
           <TabsTrigger value="overview">{t("overview")}</TabsTrigger>
+          <TabsTrigger value="details">Detalles Completos</TabsTrigger>
           <TabsTrigger value="documents">
             {t("documents")}
             {tender.documents && tender.documents.length > 0 && (
@@ -599,6 +622,10 @@ ${tender.requirements?.map(r => `- ${r}`).join("\n") || "No especificados"}
               </CardContent>
             </Card>
           </div>
+        </TabsContent>
+
+        <TabsContent value="details">
+          <TenderDetailsEnhanced tender={tender} />
         </TabsContent>
 
         <TabsContent value="documents">
