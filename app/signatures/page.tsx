@@ -72,114 +72,113 @@ export default function SignaturesPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">{t("digitalSignatures")}</h1>
-            <p className="text-muted-foreground">{t("signatureRequests")}</p>
-          </div>
-          <Button onClick={handleNewSignatureRequest} className="bg-primary">
-            <Plus className="mr-2 h-4 w-4" />
-            {t("newSignatureRequest")}
-          </Button>
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">{t("digitalSignatures")}</h1>
+          <p className="text-muted-foreground">{t("signatureRequests")}</p>
         </div>
-
-        <div className="grid gap-4 md:grid-cols-3">
-          {stats.map((stat) => (
-            <Card key={stat.title}>
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">{stat.title}</p>
-                    <p className="text-3xl font-bold">{stat.value}</p>
-                  </div>
-                  <div className={`h-12 w-12 rounded-full ${stat.color} opacity-20`} />
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        <Card>
-          <CardHeader>
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-              <CardTitle>{t("signatureRequests")}</CardTitle>
-              <div className="flex gap-2">
-                <div className="relative flex-1 md:w-64">
-                  <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    placeholder={t("search")}
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-8"
-                  />
-                </div>
-                <Select>
-                  <SelectTrigger className="w-32">
-                    <SelectValue placeholder={t("status")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todos</SelectItem>
-                    <SelectItem value="pending">{t("pending")}</SelectItem>
-                    <SelectItem value="signed">{t("signed")}</SelectItem>
-                    <SelectItem value="rejected">{t("rejected")}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b">
-                    <th className="pb-3 text-left text-sm font-medium text-muted-foreground">{t("documentName")}</th>
-                    <th className="pb-3 text-left text-sm font-medium text-muted-foreground">{t("client")}</th>
-                    <th className="pb-3 text-left text-sm font-medium text-muted-foreground">{t("signatureType")}</th>
-                    <th className="pb-3 text-left text-sm font-medium text-muted-foreground">{t("createdDate")}</th>
-                    <th className="pb-3 text-left text-sm font-medium text-muted-foreground">{t("dueDate")}</th>
-                    <th className="pb-3 text-left text-sm font-medium text-muted-foreground">{t("status")}</th>
-                    <th className="pb-3 text-left text-sm font-medium text-muted-foreground">{t("actions")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {mockSignatureRequests.map((request) => (
-                    <tr key={request.id} className="border-b">
-                      <td className="py-4">
-                        <div className="flex items-center gap-2">
-                          <FileText className="h-4 w-4 text-muted-foreground" />
-                          <span className="font-medium">{request.documentName}</span>
-                        </div>
-                      </td>
-                      <td className="py-4 text-sm">{request.client}</td>
-                      <td className="py-4">
-                        <Badge className={getSignatureTypeColor(request.signatureType)}>
-                          {t(request.signatureType)}
-                        </Badge>
-                      </td>
-                      <td className="py-4 text-sm">{request.createdDate}</td>
-                      <td className="py-4 text-sm">{request.dueDate}</td>
-                      <td className="py-4">
-                        <Badge className={getStatusColor(request.status)}>{t(request.status)}</Badge>
-                      </td>
-                      <td className="py-4">
-                        <div className="flex gap-2">
-                          <Link href={`/signatures/${request.id}`}>
-                            <Button variant="ghost" size="icon">
-                              <Eye className="h-4 w-4" />
-                            </Button>
-                          </Link>
-                          <Button variant="ghost" size="icon">
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-        </Card>
+        <Button onClick={handleNewSignatureRequest} className="bg-primary">
+          <Plus className="mr-2 h-4 w-4" />
+          {t("newSignatureRequest")}
+        </Button>
       </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        {stats.map((stat) => (
+          <Card key={stat.title}>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">{stat.title}</p>
+                  <p className="text-3xl font-bold">{stat.value}</p>
+                </div>
+                <div className={`h-12 w-12 rounded-full ${stat.color} opacity-20`} />
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Card>
+        <CardHeader>
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <CardTitle>{t("signatureRequests")}</CardTitle>
+            <div className="flex gap-2">
+              <div className="relative flex-1 md:w-64">
+                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder={t("search")}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-8"
+                />
+              </div>
+              <Select>
+                <SelectTrigger className="w-32">
+                  <SelectValue placeholder={t("status")} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos</SelectItem>
+                  <SelectItem value="pending">{t("pending")}</SelectItem>
+                  <SelectItem value="signed">{t("signed")}</SelectItem>
+                  <SelectItem value="rejected">{t("rejected")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b">
+                  <th className="pb-3 text-left text-sm font-medium text-muted-foreground">{t("documentName")}</th>
+                  <th className="pb-3 text-left text-sm font-medium text-muted-foreground">{t("client")}</th>
+                  <th className="pb-3 text-left text-sm font-medium text-muted-foreground">{t("signatureType")}</th>
+                  <th className="pb-3 text-left text-sm font-medium text-muted-foreground">{t("createdDate")}</th>
+                  <th className="pb-3 text-left text-sm font-medium text-muted-foreground">{t("dueDate")}</th>
+                  <th className="pb-3 text-left text-sm font-medium text-muted-foreground">{t("status")}</th>
+                  <th className="pb-3 text-left text-sm font-medium text-muted-foreground">{t("actions")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {mockSignatureRequests.map((request) => (
+                  <tr key={request.id} className="border-b">
+                    <td className="py-4">
+                      <div className="flex items-center gap-2">
+                        <FileText className="h-4 w-4 text-muted-foreground" />
+                        <span className="font-medium">{request.documentName}</span>
+                      </div>
+                    </td>
+                    <td className="py-4 text-sm">{request.client}</td>
+                    <td className="py-4">
+                      <Badge className={getSignatureTypeColor(request.signatureType)}>
+                        {t(request.signatureType)}
+                      </Badge>
+                    </td>
+                    <td className="py-4 text-sm">{request.createdDate}</td>
+                    <td className="py-4 text-sm">{request.dueDate}</td>
+                    <td className="py-4">
+                      <Badge className={getStatusColor(request.status)}>{t(request.status)}</Badge>
+                    </td>
+                    <td className="py-4">
+                      <div className="flex gap-2">
+                        <Link href={`/signatures/${request.id}`}>
+                          <Button variant="ghost" size="icon">
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                        </Link>
+                        <Button variant="ghost" size="icon">
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 }

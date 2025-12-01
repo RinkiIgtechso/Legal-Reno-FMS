@@ -5,7 +5,30 @@ if (!process.env.MONGODB_URI) {
 }
 
 const uri = process.env.MONGODB_URI
-const options = {}
+
+// Detectar si es MongoDB Atlas (cloud) o local
+const isAtlas = uri.includes('mongodb+srv://') || uri.includes('mongodb.net')
+
+// Opciones de conexión
+const options: any = {
+  // Timeouts
+  serverSelectionTimeoutMS: 10000,
+  connectTimeoutMS: 10000,
+  socketTimeoutMS: 45000,
+}
+
+// Solo agregar opciones SSL si es MongoDB Atlas
+if (isAtlas) {
+  options.tls = true
+  options.retryWrites = true
+  options.retryReads = true
+  
+  // En desarrollo, usar tlsInsecure para evitar problemas de certificados en Windows
+  if (process.env.NODE_ENV === "development") {
+    // tlsInsecure incluye tlsAllowInvalidCertificates y tlsAllowInvalidHostnames
+    options.tlsInsecure = true
+  }
+}
 
 let client: MongoClient
 let clientPromise: Promise<MongoClient>

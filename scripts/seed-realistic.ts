@@ -75,6 +75,7 @@ async function seed() {
     await db.collection("users").deleteMany({})
     await db.collection("contracts").deleteMany({})
     await db.collection("tenders").deleteMany({})
+    await db.collection("kyc").deleteMany({})
     await db.collection("notifications").deleteMany({})
 
     // Create users
@@ -1140,6 +1141,151 @@ async function seed() {
     await db.collection("contracts").insertMany(contracts)
     console.log(`✅ ${contracts.length} contracts created`)
 
+    // Create KYC clients
+    console.log("📋 Creating KYC clients...")
+    
+    const kycClients = [
+      {
+        userId: adminUser._id,
+        clientName: "Grupo Financiero Banamex",
+        clientType: "company",
+        rfc: "GFB850101ABC",
+        address: "Av. Paseo de la Reforma 398, Juárez, CDMX",
+        phone: "+52 55 1234 5678",
+        email: "contacto@banamex.com",
+        status: "approved",
+        riskLevel: "low",
+        riskScore: 12,
+        documents: [],
+        notes: "Cliente corporativo de alto valor. Cumple con todos los requisitos.",
+        reviewedBy: adminUser._id,
+        reviewedAt: new Date("2024-11-15"),
+        createdAt: new Date("2024-10-01"),
+        updatedAt: new Date("2024-11-15"),
+      },
+      {
+        userId: adminUser._id,
+        clientName: "María Elena Rodríguez García",
+        clientType: "individual",
+        rfc: "ROGM850615HDF",
+        address: "Calle Insurgentes Sur 1234, Del Valle, CDMX",
+        phone: "+52 55 9876 5432",
+        email: "maria.rodriguez@email.com",
+        status: "in-review",
+        riskLevel: "medium",
+        riskScore: 48,
+        documents: [],
+        notes: "Pendiente de verificación de documentos de identidad.",
+        createdAt: new Date("2024-11-20"),
+        updatedAt: new Date("2024-11-25"),
+      },
+      {
+        userId: adminUser._id,
+        clientName: "Constructora del Norte S.A. de C.V.",
+        clientType: "company",
+        rfc: "CDN920315XYZ",
+        address: "Blvd. Díaz Ordaz 1500, Monterrey, NL",
+        phone: "+52 81 8765 4321",
+        email: "info@constructoradelnorte.mx",
+        status: "approved",
+        riskLevel: "low",
+        riskScore: 18,
+        documents: [],
+        notes: "Empresa establecida con historial limpio.",
+        reviewedBy: adminUser._id,
+        reviewedAt: new Date("2024-11-10"),
+        createdAt: new Date("2024-09-15"),
+        updatedAt: new Date("2024-11-10"),
+      },
+      {
+        userId: adminUser._id,
+        clientName: "Carlos Alberto Méndez Sánchez",
+        clientType: "individual",
+        rfc: "MESC780920MNL",
+        address: "Av. Juárez 456, Centro, Guadalajara, JAL",
+        phone: "+52 33 1234 9876",
+        email: "carlos.mendez@email.com",
+        status: "pending",
+        riskLevel: "high",
+        riskScore: 85,
+        documents: [],
+        notes: "Requiere documentación adicional. Actividad económica no clara.",
+        createdAt: new Date("2024-11-28"),
+        updatedAt: new Date("2024-11-28"),
+      },
+      {
+        userId: adminUser._id,
+        clientName: "Importadora Global México S.A.",
+        clientType: "company",
+        rfc: "IGM880420DEF",
+        address: "Zona Industrial, Querétaro, QRO",
+        phone: "+52 442 123 4567",
+        email: "contacto@importadoraglobal.mx",
+        status: "rejected",
+        riskLevel: "high",
+        riskScore: 92,
+        documents: [],
+        notes: "Rechazado por inconsistencias en documentación fiscal.",
+        reviewedBy: adminUser._id,
+        reviewedAt: new Date("2024-11-22"),
+        createdAt: new Date("2024-11-01"),
+        updatedAt: new Date("2024-11-22"),
+      },
+      {
+        userId: adminUser._id,
+        clientName: "Ana Patricia Flores Hernández",
+        clientType: "individual",
+        rfc: "FOHA900512MDF",
+        address: "Calle Morelos 789, Puebla, PUE",
+        phone: "+52 222 345 6789",
+        email: "ana.flores@email.com",
+        status: "approved",
+        riskLevel: "low",
+        riskScore: 15,
+        documents: [],
+        notes: "Cliente verificado. Documentación completa.",
+        reviewedBy: adminUser._id,
+        reviewedAt: new Date("2024-11-18"),
+        createdAt: new Date("2024-10-20"),
+        updatedAt: new Date("2024-11-18"),
+      },
+      {
+        userId: adminUser._id,
+        clientName: "Tecnología Avanzada S.C.",
+        clientType: "company",
+        rfc: "TAV950710GHI",
+        address: "Parque Tecnológico, Zapopan, JAL",
+        phone: "+52 33 9876 5432",
+        email: "info@tecavanzada.mx",
+        status: "in-review",
+        riskLevel: "medium",
+        riskScore: 55,
+        documents: [],
+        notes: "En proceso de verificación de socios.",
+        createdAt: new Date("2024-11-25"),
+        updatedAt: new Date("2024-11-27"),
+      },
+      {
+        userId: adminUser._id,
+        clientName: "Roberto Carlos Jiménez López",
+        clientType: "individual",
+        rfc: "JILR820305HGT",
+        address: "Av. Universidad 2000, Coyoacán, CDMX",
+        phone: "+52 55 4567 8901",
+        email: "roberto.jimenez@email.com",
+        status: "pending",
+        riskLevel: "low",
+        riskScore: 22,
+        documents: [],
+        notes: "Documentación inicial recibida. Pendiente de revisión.",
+        createdAt: new Date("2024-11-29"),
+        updatedAt: new Date("2024-11-29"),
+      },
+    ]
+
+    await db.collection("kyc").insertMany(kycClients)
+    console.log(`✅ ${kycClients.length} KYC clients created`)
+
     // Create indexes
     console.log("🔧 Creating indexes...")
     await db.collection("users").createIndex({ email: 1 }, { unique: true })
@@ -1157,6 +1303,7 @@ async function seed() {
     console.log(`   - ${users.length} users`)
     console.log(`   - ${tenders.length} tenders`)
     console.log(`   - ${contracts.length} contracts`)
+    console.log(`   - ${kycClients.length} KYC clients`)
     console.log("\n📝 Test credentials:")
     console.log("   Email: admin@legalreno.com")
     console.log("   Password: password123")

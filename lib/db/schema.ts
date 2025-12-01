@@ -177,6 +177,7 @@ export interface KYC {
   email?: string
   status: "pending" | "in-review" | "approved" | "rejected"
   riskLevel: "low" | "medium" | "high"
+  riskScore?: number // Puntuación de riesgo (0-100)
   documents?: string[]
   notes?: string
   reviewedBy?: ObjectId

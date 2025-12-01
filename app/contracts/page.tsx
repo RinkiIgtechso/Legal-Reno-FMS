@@ -10,6 +10,7 @@ import Link from "next/link"
 import { useToast } from "@/hooks/use-toast"
 import { useEffect, useState } from "react"
 import { useAuth } from "@/hooks/use-auth"
+import { Pagination } from "@/components/ui/pagination"
 
 interface Contract {
   _id: string
@@ -39,6 +40,8 @@ export default function ContractsPage() {
     type: "all",
     riskLevel: "all",
   })
+  const [currentPage, setCurrentPage] = useState(1)
+  const itemsPerPage = 10
 
   // Cargar contratos
   useEffect(() => {
@@ -111,6 +114,17 @@ export default function ContractsPage() {
       })
     }
   }
+
+  // Paginación
+  const totalPages = Math.ceil(contracts.length / itemsPerPage)
+  const startIndex = (currentPage - 1) * itemsPerPage
+  const endIndex = startIndex + itemsPerPage
+  const paginatedContracts = contracts.slice(startIndex, endIndex)
+
+  // Reset page when filters change
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [filters])
 
   if (authLoading || loading) {
     return (
@@ -241,7 +255,7 @@ export default function ContractsPage() {
                     </td>
                   </tr>
                 ) : (
-                  contracts.map((contract) => (
+                  paginatedContracts.map((contract) => (
                     <tr key={contract._id} className="border-b border-border hover:bg-accent/50 transition-colors">
                       <td className="p-3">
                         <div className="flex items-center gap-2">
@@ -311,6 +325,15 @@ export default function ContractsPage() {
               </tbody>
             </table>
           </div>
+          {contracts.length > 0 && (
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={contracts.length}
+              itemsPerPage={itemsPerPage}
+              onPageChange={setCurrentPage}
+            />
+          )}
         </CardContent>
       </Card>
     </div>

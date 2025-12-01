@@ -11,6 +11,7 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/hooks/use-auth"
+import { Pagination } from "@/components/ui/pagination"
 
 interface Tender {
   _id: string
@@ -37,6 +38,8 @@ export default function TendersPage() {
     status: "all",
     priority: "all",
   })
+  const [currentPage, setCurrentPage] = useState(1)
+  const itemsPerPage = 10
 
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
@@ -106,6 +109,17 @@ export default function TendersPage() {
       })
     }
   }
+
+  // Paginación
+  const totalPages = Math.ceil(tenders.length / itemsPerPage)
+  const startIndex = (currentPage - 1) * itemsPerPage
+  const endIndex = startIndex + itemsPerPage
+  const paginatedTenders = tenders.slice(startIndex, endIndex)
+
+  // Reset page when filters change
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [filters])
 
   const stats = [
     { label: t("activeTenders"), value: tenders.filter(t => t.status === "open").length.toString(), icon: TrendingUp, color: "text-primary" },
@@ -247,7 +261,7 @@ export default function TendersPage() {
             </div>
           ) : (
             <div className="space-y-4">
-              {tenders.map((tender) => (
+              {paginatedTenders.map((tender) => (
                 <div
                   key={tender._id}
                   className="flex items-center justify-between p-4 rounded-lg border border-border hover:bg-accent/50 transition-colors"
@@ -308,6 +322,15 @@ export default function TendersPage() {
                 </div>
               ))}
             </div>
+          )}
+          {tenders.length > 0 && (
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={tenders.length}
+              itemsPerPage={itemsPerPage}
+              onPageChange={setCurrentPage}
+            />
           )}
         </CardContent>
       </Card>
