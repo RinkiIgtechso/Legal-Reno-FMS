@@ -122,10 +122,10 @@ Deberías ver:
 
 Si no puedes configurar Bedrock ahora, puedes usar OpenAI temporalmente:
 
-### 1. Ya tienes la API key de OpenAI en tu .env:
+<!-- ### 1. Ya tienes la API key de OpenAI en tu .env:
 ```env
 
-```
+``` -->
 
 ### 2. Modificar temporalmente la API de chat
 
